@@ -1,0 +1,1315 @@
+
+/* =========================================
+   ACTIVEWATCH DMS
+   UPSTREAM INSPIRED SUPER ADMIN THEME
+========================================= */
+
+:root {
+  /* Existing variables retained for compatibility */
+
+  --navy-900: #14233b;
+  --navy-700: #1f3a5f;
+  --navy-500: #2f5486;
+  --slate-600: #51627a;
+  --slate-400: #8793a6;
+  --ivory: #f6f3ec;
+  --pearl: #eef1f5;
+  --brass: #b08d4f;
+  --brass-soft: rgba(176, 141, 79, 0.16);
+  --burgundy: #8c3b45;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-line: rgba(31, 58, 95, 0.1);
+  --glass-shadow: 0 10px 34px rgba(20, 35, 59, 0.1);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --blur: blur(22px) saturate(160%);
+
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  position: relative;
+  background:
+    radial-gradient(900px 600px at 8% -5%, rgba(47, 84, 134, 0.22), transparent 60%),
+    radial-gradient(800px 600px at 95% 10%, rgba(176, 141, 79, 0.2), transparent 60%),
+    radial-gradient(900px 700px at 50% 110%, rgba(31, 58, 95, 0.16), transparent 60%),
+    linear-gradient(160deg, #f6f3ec 0%, #e9eef5 100%);
+  background-attachment: fixed;
+  color: var(--navy-900);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================
+   SUPER ADMIN APPLICATION
+========================================= */
+
+.super-admin-app {
+  --sa-sidebar-width: 72px;
+  --sa-header-height: 64px;
+
+  --sa-teal: #008c85;
+  --sa-teal-dark: #00766f;
+  --sa-teal-light: #e3f3f0;
+
+  --sa-background: #f3f7f7;
+  --sa-white: #ffffff;
+  --sa-text: #183b3a;
+  --sa-muted: #788b89;
+  --sa-border: #e1e9e8;
+
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--sa-background);
+  color: var(--sa-text);
+  font-family: var(--sans);
+}
+
+/* =========================================
+   FULL WIDTH HEADER
+========================================= */
+
+.super-admin-app .super-admin-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  width: 100%;
+  height: var(--sa-header-height);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+  padding: 0 24px;
+
+  background: #ffffff;
+  border-bottom: 1px solid var(--sa-border);
+
+  box-shadow: 0 2px 8px rgba(20, 60, 55, 0.03);
+
+  z-index: 200;
+}
+
+/* =========================================
+   ACTIVEWATCH BRAND
+========================================= */
+
+.super-admin-app .super-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  flex-shrink: 0;
+
+  padding: 0;
+  border: none;
+
+  color: var(--sa-text);
+  text-decoration: none;
+}
+
+.super-admin-app .super-admin-logo {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 11px;
+
+  background: var(--sa-teal-light);
+  color: var(--sa-teal);
+}
+
+.super-admin-app .super-admin-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.super-admin-app .super-admin-brand h2 {
+  margin: 0;
+
+  font-family: var(--sans);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+
+  color: #183b3a;
+}
+
+.super-admin-app .super-admin-brand span {
+  display: block;
+
+  margin: 0;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+
+  color: var(--sa-teal);
+}
+
+/* =========================================
+   HEADER TITLE
+========================================= */
+
+.super-admin-app .super-admin-header-title {
+  flex: 1;
+  min-width: 0;
+
+  padding-left: 24px;
+  border-left: 1px solid var(--sa-border);
+}
+
+.super-admin-app .super-admin-header-title h3 {
+  margin: 0;
+
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+
+  color: var(--sa-text);
+}
+
+.super-admin-app .super-admin-header-title span {
+  display: block;
+  margin-top: 4px;
+
+  font-size: 11px;
+  color: var(--sa-muted);
+}
+
+/* =========================================
+   HEADER ACTIONS
+========================================= */
+
+.super-admin-app .super-admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   ADMIN PROFILE
+========================================= */
+
+.super-admin-app .super-admin-profile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  gap: 11px;
+}
+
+.super-admin-app .super-admin-profile-avatar {
+  width: 39px;
+  height: 39px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--sa-teal-light);
+  color: var(--sa-teal);
+
+  border: 1px solid #cce9e3;
+  border-radius: 11px;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.super-admin-app .super-admin-profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 4px;
+}
+
+.super-admin-app .super-admin-profile-info strong {
+  color: var(--sa-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.super-admin-app .super-admin-profile-info span {
+  margin: 0;
+
+  color: var(--sa-muted);
+  font-size: 11px;
+}
+
+/* =========================================
+   COMPACT TEAL SIDEBAR
+========================================= */
+
+.super-admin-app .super-admin-sidebar {
+  position: fixed;
+
+  top: var(--sa-header-height);
+  bottom: 0;
+  left: 0;
+
+  width: var(--sa-sidebar-width);
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 16px 10px;
+
+  background: linear-gradient(
+    180deg,
+    #00968e 0%,
+    #00847d 100%
+  );
+
+  border: none;
+
+  box-shadow: 3px 0 12px rgba(0, 100, 90, 0.06);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: none;
+
+  z-index: 150;
+}
+
+.super-admin-app .super-admin-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.super-admin-app .super-admin-nav {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+
+  margin: 0;
+}
+
+.super-admin-app .super-admin-nav-group {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.super-admin-app .super-admin-nav-group
++ .super-admin-nav-group {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* =========================================
+   NAVIGATION LINKS
+========================================= */
+
+.super-admin-app .super-admin-nav a {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+
+  padding: 0;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  text-decoration: none;
+
+  box-shadow: none;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.super-admin-app .super-admin-nav a svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* HOVER */
+
+.super-admin-app .super-admin-nav a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+
+  border-color: transparent;
+
+  transform: none;
+}
+
+/* ACTIVE NAVIGATION */
+
+.super-admin-app .super-admin-nav a.active {
+  background: #ffffff;
+  color: var(--sa-teal);
+
+  border-color: transparent;
+
+  box-shadow: 0 4px 12px rgba(0, 60, 55, 0.1);
+}
+
+/* =========================================
+   NAVIGATION LABELS
+========================================= */
+
+/*
+   Native browser tooltips are supplied
+   by the title attributes in App.jsx.
+*/
+
+.super-admin-app .super-admin-tooltip {
+  display: none;
+}
+
+/* =========================================
+   SIDEBAR BOTTOM
+========================================= */
+
+.super-admin-app .super-admin-sidebar-bottom {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+
+.super-admin-app .super-admin-logout {
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+
+  font-family: inherit;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.super-admin-app .super-admin-logout:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+
+  transform: none;
+}
+
+.super-admin-app .super-admin-logout svg {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   MAIN AREA
+========================================= */
+
+.super-admin-app .super-admin-main {
+  display: block;
+
+  width: calc(100% - var(--sa-sidebar-width));
+  min-width: 0;
+
+  margin-left: var(--sa-sidebar-width);
+  padding-top: var(--sa-header-height);
+
+  min-height: 100vh;
+
+  background: var(--sa-background);
+}
+
+/* =========================================
+   PAGE CONTENT
+========================================= */
+
+.super-admin-app .super-admin-content {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: calc(100vh - var(--sa-header-height));
+
+  padding: 20px;
+
+  background: transparent;
+}
+
+/* =========================================
+   EXISTING SUPER ADMIN PAGES
+========================================= */
+
+.super-admin-app .super-admin-page {
+  position: relative;
+
+  padding: 28px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--sa-border);
+  border-radius: 16px;
+
+  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.03);
+}
+
+.super-admin-app .super-admin-page::before {
+  display: none;
+}
+
+.super-admin-app .super-admin-page h1 {
+  margin: 0 0 10px;
+
+  font-family: var(--sans);
+  font-size: 27px;
+  font-weight: 700;
+
+  color: var(--sa-text);
+}
+
+.super-admin-app .super-admin-page p {
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.65;
+
+  color: var(--sa-muted);
+}
+
+/* =========================================
+   AUTH LOADING
+========================================= */
+
+.auth-loading {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  color: var(--navy-700);
+
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.super-admin-app .super-admin-nav a:focus-visible,
+.super-admin-app .super-admin-logout:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.super-admin-app .super-admin-brand:focus-visible {
+  outline: 2px solid var(--sa-teal);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* =========================================
+   RESPONSIVE - TABLETS
+========================================= */
+
+@media (max-width: 768px) {
+
+  .super-admin-app {
+    --sa-sidebar-width: 64px;
+    --sa-header-height: 60px;
+  }
+
+  .super-admin-app .super-admin-header {
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .super-admin-app .super-admin-sidebar {
+    padding: 14px 8px;
+  }
+
+  .super-admin-app .super-admin-header-title {
+    display: none;
+  }
+
+  .super-admin-app .super-admin-content {
+    padding: 14px;
+  }
+
+  .super-admin-app .super-admin-brand h2 {
+    font-size: 19px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+
+  .super-admin-app {
+    --sa-sidebar-width: 56px;
+    --sa-header-height: 58px;
+  }
+
+  .super-admin-app .super-admin-header {
+    padding: 0 12px;
+  }
+
+  .super-admin-app .super-admin-sidebar {
+    padding: 12px 6px;
+  }
+
+  .super-admin-app .super-admin-nav a,
+  .super-admin-app .super-admin-logout {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+
+    border-radius: 10px;
+  }
+
+  .super-admin-app .super-admin-nav a svg,
+  .super-admin-app .super-admin-logout svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .super-admin-app .super-admin-brand {
+    gap: 7px;
+  }
+
+  .super-admin-app .super-admin-brand h2 {
+    font-size: 17px;
+  }
+
+  .super-admin-app .super-admin-brand span {
+    font-size: 8px;
+  }
+
+  .super-admin-app .super-admin-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .super-admin-app .super-admin-profile-info {
+    display: none;
+  }
+
+  .super-admin-app .super-admin-profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .super-admin-app .super-admin-content {
+    padding: 10px;
+  }
+
+  .super-admin-app .super-admin-page {
+    padding: 16px;
+    border-radius: 12px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .super-admin-app .super-admin-nav a,
+  .super-admin-app .super-admin-logout {
+    transition: none;
+  }
+}
+
+/* =========================================
+   SUPER ADMIN - FUNCTIONAL PROFILE
+========================================= */
+
+.super-admin-app .sa-profile-wrapper {
+  position: relative;
+  font-family: var(--sans);
+}
+
+/* PROFILE TRIGGER */
+
+.super-admin-app .sa-profile-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 6px 10px;
+
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  color: #183b3a;
+  font-family: inherit;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.super-admin-app .sa-profile-trigger:hover {
+  background: #f0f7f6;
+  border-color: #e1e9e8;
+}
+
+/* PROFILE AVATAR */
+
+.sa-profile-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #e3f3f0;
+  color: #008c85;
+
+  border: 1px solid #cce9e3;
+  border-radius: 50%;
+
+  overflow: hidden;
+}
+
+.sa-profile-avatar img,
+.sa-large-avatar img,
+.sa-form-avatar-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PROFILE NAME AND ROLE */
+
+.sa-profile-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  text-align: left;
+}
+
+.sa-profile-details strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #183b3a;
+}
+
+.sa-profile-details span {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: #788b89;
+  white-space: nowrap;
+}
+
+/* CHEVRON */
+
+.sa-profile-chevron {
+  color: #788b89;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.sa-profile-chevron.active {
+  transform: rotate(180deg);
+}
+
+/* DROPDOWN OVERLAY */
+
+.sa-profile-overlay {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 210;
+}
+
+/* PROFILE DROPDOWN */
+
+.sa-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+
+  background: #ffffff;
+  border: 1px solid #e1e9e8;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 40px rgba(20, 60, 55, 0.14);
+
+  z-index: 220;
+
+  animation: saProfileAppear 0.18s ease;
+}
+
+@keyframes saProfileAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* DROPDOWN ACCOUNT DETAILS */
+
+.sa-dropdown-user {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 12px;
+}
+
+.sa-dropdown-user strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #183b3a;
+}
+
+.sa-dropdown-user span {
+  font-size: 12px;
+  color: #788b89;
+  overflow-wrap: anywhere;
+}
+
+.sa-dropdown-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: #e7eeec;
+}
+
+/* DROPDOWN BUTTONS */
+
+.sa-profile-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px;
+
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+
+  color: #345451;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.sa-profile-dropdown button svg {
+  flex-shrink: 0;
+}
+
+.sa-profile-dropdown button:hover {
+  background: #edf7f5;
+  color: #008c85;
+}
+
+.sa-profile-dropdown .sa-dropdown-logout {
+  color: #dc4545;
+}
+
+.sa-profile-dropdown .sa-dropdown-logout:hover {
+  background: #fff0f0;
+  color: #c53030;
+}
+
+/* =========================================
+   PROFILE MODAL
+========================================= */
+
+.sa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(15, 40, 38, 0.45);
+  backdrop-filter: blur(4px);
+
+  z-index: 300;
+}
+
+.sa-profile-modal {
+  width: 460px;
+  max-width: 100%;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  padding: 26px;
+
+  background: #ffffff;
+  border: 1px solid #e1e9e8;
+  border-radius: 18px;
+
+  box-shadow: 0 20px 60px rgba(0, 40, 35, 0.18);
+
+  animation: saProfileAppear 0.2s ease;
+}
+
+/* MODAL HEADER */
+
+.sa-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+
+  border-bottom: 1px solid #e7eeec;
+}
+
+.sa-modal-header h2 {
+  margin: 0;
+  color: #183b3a;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sa-modal-header button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f3f7f7;
+  border: none;
+  border-radius: 8px;
+
+  color: #788b89;
+  cursor: pointer;
+}
+
+.sa-modal-header button:hover {
+  background: #e3f3f0;
+  color: #008c85;
+}
+
+/* =========================================
+   MY PROFILE VIEW
+========================================= */
+
+.sa-profile-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sa-large-avatar,
+.sa-form-avatar-preview {
+  width: 88px;
+  height: 88px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #e3f3f0;
+  color: #008c85;
+
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 1px #cce9e3;
+
+  overflow: hidden;
+}
+
+.sa-profile-view h3 {
+  margin: 16px 0 6px;
+
+  font-size: 21px;
+  font-weight: 600;
+  color: #183b3a;
+}
+
+.sa-profile-view p {
+  margin: 0;
+  color: #788b89;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.sa-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-top: 12px;
+  padding: 7px 12px;
+
+  background: #e3f3f0;
+  color: #008c85;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* PROFILE INFORMATION */
+
+.sa-profile-information {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  gap: 7px;
+
+  width: 100%;
+  padding: 18px;
+  margin: 24px 0;
+
+  background: #f6f9f8;
+  border: 1px solid #e7eeec;
+  border-radius: 12px;
+}
+
+.sa-profile-information label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #788b89;
+}
+
+.sa-profile-information strong {
+  margin-bottom: 10px;
+
+  color: #183b3a;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   EDIT PROFILE AND PASSWORD FORMS
+========================================= */
+
+.sa-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sa-form-avatar-preview {
+  align-self: center;
+  margin-bottom: 16px;
+}
+
+.sa-profile-form label {
+  margin-top: 6px;
+
+  font-size: 13px;
+  font-weight: 600;
+  color: #345451;
+}
+
+.sa-profile-form input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+
+  padding: 0 13px;
+
+  background: #ffffff;
+  border: 1px solid #dce7e5;
+  border-radius: 8px;
+
+  color: #183b3a;
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sa-profile-form input:focus {
+  border-color: #008c85;
+  box-shadow: 0 0 0 3px rgba(0, 140, 133, 0.1);
+}
+
+.sa-profile-form input:disabled {
+  background: #f3f6f5;
+  color: #879793;
+  cursor: not-allowed;
+}
+
+.sa-profile-form input::placeholder {
+  color: #9aa9a6;
+}
+
+.sa-form-hint {
+  color: #788b89;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.sa-form-description {
+  margin: 0 0 10px;
+
+  color: #788b89;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   FORM BUTTONS
+========================================= */
+
+.sa-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sa-primary-button,
+.sa-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 11px 18px;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.sa-primary-button {
+  background: #008c85;
+  color: #ffffff;
+  border: 1px solid #008c85;
+}
+
+.sa-primary-button:hover {
+  background: #00766f;
+}
+
+.sa-secondary-button {
+  background: #ffffff;
+  color: #516b67;
+  border: 1px solid #dce7e5;
+}
+
+.sa-secondary-button:hover {
+  background: #f3f7f7;
+}
+
+.sa-primary-button:disabled,
+.sa-secondary-button:disabled,
+.sa-modal-header button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   SUCCESS AND ERROR MESSAGES
+========================================= */
+
+.sa-form-error {
+  padding: 12px;
+
+  background: #fff1f1;
+  border: 1px solid #f5cccc;
+  border-radius: 8px;
+
+  color: #b83232;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sa-form-success {
+  padding: 12px;
+
+  background: #edf9f2;
+  border: 1px solid #ccebd8;
+  border-radius: 8px;
+
+  color: #21834b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ACCESSIBILITY */
+
+.sa-profile-trigger:focus-visible,
+.sa-profile-dropdown button:focus-visible,
+.sa-primary-button:focus-visible,
+.sa-secondary-button:focus-visible {
+  outline: 2px solid #008c85;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   RESPONSIVE PROFILE
+========================================= */
+
+@media (max-width: 768px) {
+  .sa-profile-details span {
+    display: none;
+  }
+
+  .sa-profile-trigger {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sa-profile-details {
+    display: none;
+  }
+
+  .sa-profile-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sa-profile-trigger {
+    padding: 4px;
+    gap: 6px;
+  }
+
+  .sa-profile-dropdown {
+    width: 260px;
+  }
+
+  .sa-profile-modal {
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .sa-modal-backdrop {
+    padding: 12px;
+  }
+
+  .sa-modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-profile-dropdown,
+  .sa-profile-modal {
+    animation: none;
+  }
+
+  .sa-profile-chevron {
+    transition: none;
+  }
+}

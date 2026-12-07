@@ -1,0 +1,1342 @@
+
+/* =====================================================
+   ACTIVEWATCH DMS
+   COMPANY ADMIN HEADER
+   ===================================================== */
+
+.app {
+  --company-header-height: 72px;
+  --ch-primary: #008c85;
+  --ch-primary-dark: #00736d;
+  --ch-primary-light: #e0f2ef;
+  --ch-background: #f3f7f7;
+  --ch-white: #ffffff;
+  --ch-text: #183b3a;
+  --ch-muted: #718481;
+  --ch-border: #e0e8e7;
+}
+
+
+/* =====================================================
+   MAIN HEADER
+   ===================================================== */
+
+.company-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 500;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  width: 100%;
+  height: var(--company-header-height);
+  padding: 0 25px;
+
+  background: #ffffff;
+  color: var(--ch-text);
+
+  border-bottom: 1px solid var(--ch-border);
+  box-shadow: 0 2px 8px rgba(24, 59, 58, 0.035);
+
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.company-header *,
+.company-header *::before,
+.company-header *::after {
+  box-sizing: border-box;
+}
+
+.company-header button,
+.company-header input {
+  font-family: inherit;
+}
+
+.company-header button {
+  cursor: pointer;
+}
+
+.company-header button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.company-header button:focus-visible,
+.company-header a:focus-visible {
+  outline: 2px solid var(--ch-primary);
+  outline-offset: 3px;
+}
+
+
+/* =====================================================
+   ACTIVEWATCH BRAND
+   ===================================================== */
+
+.ch-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  flex-shrink: 0;
+
+  padding-right: 25px;
+
+  border-right: 1px solid var(--ch-border);
+
+  color: inherit;
+  text-decoration: none;
+}
+
+
+/* =====================================================
+   NEW SHIELD LOGO
+   NO IMAGE REQUIRED
+   ===================================================== */
+
+.ch-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+
+  background: #008c85;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 10px;
+
+  box-shadow: 0 3px 8px rgba(0, 140, 133, 0.12);
+}
+
+.ch-logo svg {
+  flex-shrink: 0;
+  color: #ffffff;
+  stroke: currentColor;
+}
+
+
+/* =====================================================
+   BRAND TEXT
+   ===================================================== */
+
+.ch-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ch-brand-text h2 {
+  margin: 0;
+
+  color: var(--ch-text);
+
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+
+.ch-brand-text > span {
+  color: var(--ch-muted);
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================
+   COMPANY HEADER TITLE
+   ===================================================== */
+
+.ch-header-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.ch-header-title h3 {
+  margin: 0;
+
+  color: var(--ch-text);
+
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ch-company-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  min-width: 0;
+
+  color: var(--ch-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ch-company-name svg {
+  flex-shrink: 0;
+  color: var(--ch-primary);
+}
+
+.ch-company-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =====================================================
+   HEADER RIGHT SIDE
+   ===================================================== */
+
+.ch-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+
+  flex-shrink: 0;
+}
+
+
+/* =====================================================
+   COMPANY ADMIN ROLE
+   ===================================================== */
+
+.ch-role-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 11px;
+
+  background: #eaf6f3;
+  color: var(--ch-primary);
+
+  border: 1px solid #d8ece6;
+  border-radius: 7px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================
+   PROFILE BUTTON
+   ===================================================== */
+
+.ch-profile-wrapper {
+  position: relative;
+}
+
+.ch-profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 5px 8px;
+
+  background: transparent;
+  color: var(--ch-text);
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ch-profile-trigger:hover {
+  background: #f4f9f7;
+  border-color: #e1ece8;
+}
+
+.ch-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+
+  border: 1px solid #cce6df;
+  border-radius: 50%;
+
+  overflow: hidden;
+}
+
+
+/* PROFILE IMAGES ONLY */
+
+.ch-profile-avatar img,
+.ch-dropdown-avatar img,
+.ch-large-avatar img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.ch-profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  max-width: 160px;
+  min-width: 0;
+}
+
+.ch-profile-details strong {
+  color: var(--ch-text);
+
+  font-size: 13px;
+  font-weight: 650;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ch-profile-details span {
+  color: var(--ch-muted);
+
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.ch-chevron {
+  color: var(--ch-muted);
+
+  flex-shrink: 0;
+
+  transition: transform 0.2s ease;
+}
+
+.ch-chevron.active {
+  transform: rotate(180deg);
+}
+
+
+/* =====================================================
+   DROPDOWN OVERLAY
+   ===================================================== */
+
+.ch-dropdown-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 501;
+
+  background: transparent;
+}
+
+
+/* =====================================================
+   PROFILE DROPDOWN
+   ===================================================== */
+
+.ch-dropdown {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  z-index: 502;
+
+  width: 275px;
+
+  padding: 8px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--ch-border);
+  border-radius: 12px;
+
+  box-shadow: 0 12px 35px rgba(24, 59, 58, 0.12);
+
+  animation: chDropdownEnter 0.18s ease-out;
+}
+
+.ch-dropdown-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 13px 10px;
+}
+
+.ch-dropdown-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+
+  border-radius: 50%;
+
+  overflow: hidden;
+}
+
+.ch-dropdown-user > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.ch-dropdown-user strong {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: var(--ch-text);
+
+  font-size: 13px;
+  font-weight: 650;
+
+  overflow-wrap: anywhere;
+}
+
+.ch-dropdown-user span {
+  display: block;
+
+  color: var(--ch-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.ch-dropdown-divider {
+  height: 1px;
+
+  margin: 6px 4px;
+
+  background: #e8efed;
+}
+
+.ch-dropdown > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 12px;
+
+  background: transparent;
+  color: #526b68;
+
+  border: none;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.ch-dropdown > button svg {
+  flex-shrink: 0;
+}
+
+.ch-dropdown > button:hover:not(:disabled) {
+  background: #eaf6f3;
+  color: var(--ch-primary);
+}
+
+.ch-dropdown > .ch-dropdown-logout {
+  color: #c64c4c;
+}
+
+.ch-dropdown > .ch-dropdown-logout:hover:not(:disabled) {
+  background: #fff0f0;
+  color: #b84343;
+}
+
+.ch-dropdown-error {
+  padding: 10px;
+
+  color: #b84343;
+  background: #fff0f0;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* =====================================================
+   MODAL BACKDROP
+   ===================================================== */
+
+.ch-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(14, 40, 37, 0.48);
+
+  backdrop-filter: blur(3px);
+}
+
+
+/* =====================================================
+   MODAL CONTAINER
+   ===================================================== */
+
+.ch-modal {
+  width: 100%;
+  max-width: 510px;
+  max-height: 90dvh;
+
+  background: #ffffff;
+
+  border: 1px solid var(--ch-border);
+  border-radius: 16px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+  overflow-y: auto;
+
+  animation: chModalEnter 0.22s ease-out;
+}
+
+
+/* =====================================================
+   MODAL HEADER
+   ===================================================== */
+
+.ch-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 21px 24px;
+
+  border-bottom: 1px solid #e8efed;
+}
+
+.ch-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ch-modal-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+
+  border-radius: 10px;
+}
+
+.ch-modal-heading h2 {
+  margin: 0;
+
+  color: var(--ch-text);
+
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.ch-modal-heading p {
+  margin: 5px 0 0;
+
+  color: var(--ch-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ch-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+
+  padding: 0;
+
+  background: #f3f7f7;
+  color: var(--ch-muted);
+
+  border: none;
+  border-radius: 7px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.ch-modal-close:hover:not(:disabled) {
+  background: #fceaea;
+  color: #c64c4c;
+}
+
+
+/* =====================================================
+   MODAL BODY
+   ===================================================== */
+
+.ch-modal-body {
+  padding: 25px;
+}
+
+
+/* =====================================================
+   PROFILE VIEW
+   ===================================================== */
+
+.ch-profile-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  margin-bottom: 24px;
+
+  text-align: center;
+}
+
+.ch-large-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 88px;
+  height: 88px;
+
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+
+  border: 3px solid #d4eae4;
+  border-radius: 50%;
+
+  overflow: hidden;
+}
+
+.ch-profile-view h3 {
+  margin: 16px 0 6px;
+
+  color: var(--ch-text);
+
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.ch-profile-view p {
+  margin: 0 0 12px;
+
+  color: var(--ch-muted);
+
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.ch-profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 7px 11px;
+
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* =====================================================
+   PROFILE INFORMATION
+   ===================================================== */
+
+.ch-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.ch-profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  min-width: 0;
+
+  padding: 15px;
+
+  background: #f7faf9;
+
+  border: 1px solid #e5eeeb;
+  border-radius: 8px;
+}
+
+.ch-profile-item > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--ch-muted);
+
+  font-size: 11px;
+}
+
+.ch-profile-item svg {
+  color: var(--ch-primary);
+  flex-shrink: 0;
+}
+
+.ch-profile-item strong {
+  color: var(--ch-text);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.ch-profile-item .ch-status-active {
+  color: #27834d;
+}
+
+
+/* =====================================================
+   EDIT PROFILE AVATAR
+   ===================================================== */
+
+.ch-edit-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+
+  margin-bottom: 8px;
+}
+
+.ch-edit-avatar p {
+  margin: 0;
+
+  color: var(--ch-muted);
+
+  font-size: 11px;
+}
+
+
+/* =====================================================
+   PROFILE FORM
+   ===================================================== */
+
+.ch-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.ch-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.ch-form-group label {
+  color: #385b55;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ch-form-group input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+
+  padding: 11px 13px;
+
+  background: #ffffff;
+  color: var(--ch-text);
+
+  border: 1px solid #dce6e3;
+  border-radius: 8px;
+
+  outline: none;
+
+  font-size: 13px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ch-form-group input::placeholder {
+  color: #94a5a1;
+  font-size: 12px;
+}
+
+.ch-form-group input:focus {
+  border-color: var(--ch-primary);
+
+  box-shadow: 0 0 0 3px rgba(0, 140, 133, 0.08);
+}
+
+.ch-form-group input:disabled {
+  background: #f3f6f5;
+  color: #82938f;
+
+  cursor: not-allowed;
+}
+
+.ch-form-group small {
+  color: var(--ch-muted);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* =====================================================
+   PASSWORD FIELD
+   ===================================================== */
+
+.ch-password-wrapper {
+  position: relative;
+
+  width: 100%;
+}
+
+.ch-password-wrapper input {
+  padding-right: 45px;
+}
+
+.ch-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--ch-muted);
+
+  border: none;
+  border-radius: 6px;
+}
+
+.ch-password-toggle:hover {
+  background: var(--ch-primary-light);
+  color: var(--ch-primary);
+}
+
+
+/* =====================================================
+   SECURITY INFORMATION
+   ===================================================== */
+
+.ch-security-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 15px;
+
+  background: #eaf6f3;
+  color: #527d75;
+
+  border: 1px solid #d5eae4;
+  border-radius: 9px;
+}
+
+.ch-security-notice > svg {
+  flex-shrink: 0;
+  color: var(--ch-primary);
+}
+
+.ch-security-notice strong {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #356d62;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ch-security-notice p {
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* =====================================================
+   SUCCESS AND ERROR MESSAGES
+   ===================================================== */
+
+.ch-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  padding: 12px 14px;
+
+  border: 1px solid;
+  border-radius: 8px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ch-message svg {
+  flex-shrink: 0;
+}
+
+.ch-message.error {
+  background: #fff0f0;
+  color: #b84343;
+
+  border-color: #f0cccc;
+}
+
+.ch-message.success {
+  background: #e9f7ee;
+  color: #27834d;
+
+  border-color: #c9e9d5;
+}
+
+.ch-modal-body > .ch-message {
+  margin-bottom: 12px;
+}
+
+.ch-form > .ch-message {
+  margin-bottom: 0;
+}
+
+
+/* =====================================================
+   MODAL ACTION BUTTONS
+   ===================================================== */
+
+.ch-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+
+  padding-top: 20px;
+  margin-top: 24px;
+
+  border-top: 1px solid #e8efed;
+}
+
+.ch-form .ch-modal-actions {
+  margin-top: 0;
+}
+
+.ch-primary-button,
+.ch-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 11px 17px;
+
+  border: 1px solid;
+  border-radius: 8px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ch-primary-button {
+  background: var(--ch-primary);
+  color: #ffffff;
+
+  border-color: var(--ch-primary);
+
+  box-shadow: 0 3px 8px rgba(0, 140, 133, 0.12);
+}
+
+.ch-primary-button:hover:not(:disabled) {
+  background: var(--ch-primary-dark);
+  border-color: var(--ch-primary-dark);
+}
+
+.ch-secondary-button {
+  background: #ffffff;
+  color: #526b68;
+
+  border-color: var(--ch-border);
+}
+
+.ch-secondary-button:hover:not(:disabled) {
+  background: #edf8f6;
+  color: var(--ch-primary);
+
+  border-color: #b6d9d5;
+}
+
+
+/* =====================================================
+   COMPANY DASHBOARD LAYOUT
+   ===================================================== */
+
+.app > .main-area {
+  position: relative;
+
+  width: calc(100% - var(--sidebar-width, 76px));
+  min-width: 0;
+
+  margin-left: var(--sidebar-width, 76px);
+  margin-top: 0;
+
+  padding-top: var(--company-header-height);
+
+  background: var(--ch-background);
+
+  box-sizing: border-box;
+}
+
+.app > .main-area > .page-content {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 0;
+  margin-left: 0;
+
+  min-height: calc(
+    100dvh - var(--company-header-height)
+  );
+
+  background: var(--ch-background);
+
+  box-sizing: border-box;
+}
+
+
+/* =====================================================
+   ANIMATIONS
+   ===================================================== */
+
+@keyframes chDropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ch-spinning {
+  animation: chSpin 0.85s linear infinite;
+}
+
+@keyframes chSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =====================================================
+   TABLET RESPONSIVENESS
+   ===================================================== */
+
+@media (max-width: 1100px) {
+  .company-header {
+    gap: 18px;
+    padding: 0 20px;
+  }
+
+  .ch-header-actions {
+    gap: 12px;
+  }
+
+  .ch-role-label {
+    display: none;
+  }
+
+  .ch-brand {
+    padding-right: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .company-header {
+    padding: 0 15px;
+    gap: 14px;
+  }
+
+  .ch-brand {
+    padding-right: 14px;
+    gap: 9px;
+  }
+
+  .ch-logo {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+  }
+
+  .ch-logo svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .ch-brand-text h2 {
+    font-size: 18px;
+  }
+
+  .ch-brand-text > span {
+    font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+
+  .ch-header-title h3 {
+    font-size: 13px;
+  }
+
+  .ch-company-name {
+    font-size: 10px;
+  }
+
+  .ch-profile-details {
+    display: none;
+  }
+
+  .ch-profile-trigger {
+    gap: 7px;
+    padding: 4px;
+  }
+
+  .ch-profile-avatar {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+}
+
+
+/* =====================================================
+   MOBILE RESPONSIVENESS
+   ===================================================== */
+
+@media (max-width: 480px) {
+  .company-header {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .ch-brand {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .ch-logo {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+
+    border-radius: 8px;
+  }
+
+  .ch-logo svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .ch-brand-text h2 {
+    font-size: 17px;
+  }
+
+  .ch-brand-text > span {
+    font-size: 7px;
+  }
+
+  .ch-header-title {
+    display: none;
+  }
+
+  .ch-header-actions {
+    margin-left: auto;
+  }
+
+  .ch-dropdown {
+    width: min(255px, calc(100vw - 24px));
+  }
+
+  .ch-modal-backdrop {
+    padding: 12px;
+  }
+
+  .ch-modal {
+    border-radius: 12px;
+  }
+
+  .ch-modal-header {
+    padding: 17px;
+  }
+
+  .ch-modal-heading h2 {
+    font-size: 16px;
+  }
+
+  .ch-modal-heading p {
+    font-size: 10px;
+  }
+
+  .ch-modal-heading-icon {
+    width: 37px;
+    height: 37px;
+    min-width: 37px;
+  }
+
+  .ch-modal-body {
+    padding: 18px;
+  }
+
+  .ch-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ch-profile-item {
+    padding: 12px;
+  }
+
+  .ch-large-avatar {
+    width: 74px;
+    height: 74px;
+  }
+
+  .ch-form-group input {
+    font-size: 16px;
+  }
+
+  .ch-modal-actions > button {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+}
+
+
+/* =====================================================
+   REDUCED MOTION ACCESSIBILITY
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .company-header *,
+  .company-header *::before,
+  .company-header *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =====================================================
+   END OF COMPANY ADMIN HEADER CSS
+   ===================================================== */
