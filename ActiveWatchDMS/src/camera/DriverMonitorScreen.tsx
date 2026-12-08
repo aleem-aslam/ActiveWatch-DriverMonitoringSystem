@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutChangeEvent,
-  Platform,
   StyleSheet,
   Text,
   Vibration,
@@ -19,6 +18,8 @@ import { createSynchronizable, scheduleOnRN } from 'react-native-worklets';
 
 import { useBundledModel } from '../ml/useBundledModel';
 import LoadingSpinner from './LoadingSpinner';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { HUD } from './hud';
 
 import {
   preprocessFrame,
@@ -65,8 +66,9 @@ const MODEL_ASSET = require('../assets/models/face_landmark.tflite');
 
 const MIRROR_BOX = true;
 
-const GREEN = '#22c55e';
-const RED = '#ef4444';
+// face box: quiet while tracking, red when an alert is active
+const TRACKING = HUD.idle;
+const RED = HUD.red;
 
 const MIN_SAVE_INTERVAL_MS = 10000;
 const ALERT_GAP_MS = 800;
@@ -806,12 +808,12 @@ export default function DriverMonitorScreen() {
   
 
   const boxColor =
-    alertActive ? RED : GREEN;
+    alertActive ? RED : TRACKING;
 
   const warningMessage =
     isDrowsy
-      ? 'DROWSINESS DETECTED'
-      : 'LOOKING AWAY';
+      ? 'Drowsiness detected'
+      : 'Eyes off the road';
 
   // If a face disappears during a head turn,
   // show the distraction warning rather than
@@ -904,15 +906,15 @@ export default function DriverMonitorScreen() {
             style={styles.noFaceOverlay}
           >
 
-            <Text style={styles.noFaceText}>
-              FACE
-            </Text>
+            <Ionicons name="scan-outline" size={40} color={HUD.text2} />
 
             <Text style={styles.noFaceText}>
-              NOT DETECTED
+              Face not detected
             </Text>
 
-            <View style={styles.noFaceLine} />
+            <Text style={styles.noFaceSub}>
+              Point the front camera at your face
+            </Text>
 
           </View>
 
@@ -928,9 +930,7 @@ export default function DriverMonitorScreen() {
             style={styles.warningBanner}
           >
 
-            <Text style={styles.warningIcon}>
-              ⚠
-            </Text>
+            <Ionicons name="warning" size={24} color="#FFFFFF" style={styles.warningIcon} />
 
             <Text style={styles.warningText}>
               {warningMessage}
@@ -951,99 +951,24 @@ export default function DriverMonitorScreen() {
 
 
 const styles = StyleSheet.create({
-
-  container: {
-    flex: 1,
-    backgroundColor: 'black',
-  },
-
-  centerText: {
-    color: 'white',
-    alignSelf: 'center',
-    marginTop: 50,
-  },
-
+  container: { flex: 1, backgroundColor: 'black' },
+  centerText: { color: HUD.text, alignSelf: 'center', marginTop: 48 },
   loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'absolute', top: 0, bottom: 0, left: 0, right: 0,
+    backgroundColor: HUD.scrim, justifyContent: 'center', alignItems: 'center',
   },
-
-  text: {
-    color: 'white',
-    fontSize: 16,
-    marginBottom: 4,
-  },
-
-  faceBox: {
-    position: 'absolute',
-    borderWidth: 4,
-    borderRadius: 16,
-  },
-
+  text: { color: HUD.text, fontSize: 15, lineHeight: 22, textAlign: 'center', marginHorizontal: 24 },
+  faceBox: { position: 'absolute', borderWidth: 2, borderRadius: 12 },
   noFaceOverlay: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    position: 'absolute', top: 0, bottom: 0, left: 0, right: 0,
+    backgroundColor: 'rgba(11,13,20,0.6)', justifyContent: 'center', alignItems: 'center',
   },
-
-  noFaceText: {
-    color: 'white',
-    fontSize: 40,
-    letterSpacing: 8,
-    textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'HelveticaNeue-UltraLight',
-      android: 'sans-serif-thin',
-      default: undefined,
-    }),
-    fontWeight: '200',
-  },
-
-  noFaceLine: {
-    width: 56,
-    height: 1,
-    backgroundColor: 'rgba(255,255,255,0.7)',
-    marginTop: 20,
-  },
-
+  noFaceText: { color: HUD.text, fontSize: 24, lineHeight: 30, fontWeight: '500', marginTop: 16, textAlign: 'center' },
+  noFaceSub: { color: HUD.text2, fontSize: 14, lineHeight: 20, marginTop: 4, textAlign: 'center' },
   warningBanner: {
-    position: 'absolute',
-    top: 60,
-    left: 20,
-    right: 20,
-    backgroundColor: 'rgba(239,68,68,0.92)',
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: 'absolute', top: 64, left: 12, right: 12, backgroundColor: HUD.red, borderRadius: 24,
+    paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center',
   },
-
-  warningIcon: {
-    color: 'white',
-    fontSize: 28,
-    marginRight: 10,
-  },
-
-  warningText: {
-    color: 'white',
-    fontSize: 20,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-
+  warningIcon: { marginRight: 12 },
+  warningText: { color: '#FFFFFF', fontSize: 20, lineHeight: 24, fontWeight: '600', flexShrink: 1 },
 });

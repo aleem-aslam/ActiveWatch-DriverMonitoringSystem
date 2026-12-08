@@ -1,25 +1,28 @@
 import React, { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, ActivityIndicator, Pressable } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { useTheme } from '../../theme/ThemeContext';
+import { type } from '../../theme/type';
 import { AuthContext } from '../../context/AuthContext';
 import { useSettings, type MonitoringMode } from '../../hooks/useSettings';
 import { useMultiCamSupport } from '../../hooks/useMultiCamSupport';
 import { openSetupGuide } from '../setup/firstRunStore';
+import { alpha, Backdrop, Button, FadeIn, glass, PressScale, primaryFill, Section, Segmented, Toggle } from '../../components/ui';
+import { useTabBarSpace } from '../../navigation/GlassTabBar';
+import type { ThemePref } from '../../theme/ThemeContext';
 
 const MODES: { key: MonitoringMode; title: string; sub: string }[] = [
-  { key: 'driver', title: 'Driver monitoring', sub: 'Front camera. Detects drowsiness.' },
-  { key: 'road', title: 'Road monitoring', sub: 'Rear camera. Detects vehicles ahead and warns of a collision.' },
-  { key: 'both', title: 'Both together', sub: 'Front and rear cameras at the same time.' },
+  { key: 'driver', title: 'Driver monitoring', sub: 'Front camera. Detects drowsiness' },
+  { key: 'road', title: 'Road monitoring', sub: 'Rear camera. Detects vehicles ahead and warns of a collision' },
+  { key: 'both', title: 'Both together', sub: 'Front and rear cameras at the same time' },
 ];
 
 export default function SettingsScreen({ navigation }: any) {
-  const { colors, mode, toggleTheme } = useTheme();
+  const { colors, pref, setPref } = useTheme();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabSpace = useTabBarSpace();
 
   const { loading, guest } = useContext(AuthContext) as any;
   // settings: shared with the camera, so every change applies immediately.
@@ -31,28 +34,70 @@ export default function SettingsScreen({ navigation }: any) {
   const activeMode: MonitoringMode =
     settings.monitoringMode === 'both' && multiChecked && !multiSupported ? 'driver' : settings.monitoringMode;
 
-  const handleStart = () => navigation.navigate('Camera');
-
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
+      <Backdrop style={styles.loadingContainer}>
+        <ActivityIndicator color={colors.text2} />
+      </Backdrop>
     );
   }
 
-  const track = { false: colors.border, true: colors.primary };
+  const toggle = ({ value, onChange, disabled }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
+    <Toggle value={value} onChange={onChange} disabled={disabled} />
+  );
+
+  const row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+    <View style={styles.row}>
+      <Text style={[type.body, styles.rowLabel, { color: colors.text }]}>{label}</Text>
+      {children}
+    </View>
+  );
+
+  const help = ({ children }: { children: React.ReactNode }) => (
+    <Text style={[type.caption, styles.help, { color: colors.text2 }]}>{children}</Text>
+  );
+
+  const sliderRow = (p: {
+    label: string;
+    value: number;
+    shown: string;
+    help: string;
+    min: number;
+    max: number;
+    step: number;
+    k: 'collisionTtcSeconds' | 'drowsinessTimeSeconds' | 'drowsinessSensitivity' | 'alertDurationSeconds' | 'followingGapSeconds';
+  }) => (
+    <View style={styles.sliderBlock}>
+      <View style={styles.sliderHead}>
+        <Text style={[type.body, { color: colors.text, flexShrink: 1 }]}>{p.label}</Text>
+        <Text style={[type.meta, { color: colors.text, fontSize: 14 }]}>{p.shown}</Text>
+      </View>
+      {help({ children: p.help })}
+      <Slider
+        style={styles.slider}
+        minimumValue={p.min}
+        maximumValue={p.max}
+        step={p.step}
+        value={p.value}
+        minimumTrackTintColor={colors.primary}
+        maximumTrackTintColor={colors.border}
+        thumbTintColor={colors.primary}
+        onValueChange={(v) => preview({ [p.k]: v } as any)}
+        onSlidingComplete={(v) => update({ [p.k]: v } as any)}
+      />
+    </View>
+  );
 
   return (
+    <Backdrop>
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={[styles.contentContainer, { paddingTop: insets.top + 20, paddingBottom: tabBarHeight + 24 }]}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: tabSpace }}
     >
-      <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+      <Text style={[type.display, { color: colors.text }]}>Settings</Text>
 
       {!loggedIn && (
-        <View style={[styles.noticeCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={{ color: colors.muted }}>
+        <View style={[glass(colors, 20), styles.notice, ]}>
+          <Text style={[type.caption, { color: colors.text2 }]}>
             {guest
               ? 'Guest mode: changes apply right away but are only kept for this session. Sign in to save them to your account.'
               : 'Sign in to save these settings to your account.'}
@@ -60,266 +105,167 @@ export default function SettingsScreen({ navigation }: any) {
         </View>
       )}
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Appearance</Text>
-        <Text style={[styles.subtext, { color: colors.muted }]}>Current mode: {mode}</Text>
-        <TouchableOpacity onPress={toggleTheme} style={[styles.outlineButton, { borderColor: colors.primary }]}>
-          <Text style={{ color: colors.primary }}>Change Theme</Text>
-        </TouchableOpacity>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Monitoring</Text>
-        <Text style={[styles.helper, { color: colors.muted }]}>What the camera screen runs when you press Start.</Text>
+      <FadeIn index={1}>
+      <Section title="Monitoring">
+        {help({ children: (<>What the camera screen runs when you press Start.</>) })}
 
         {MODES.map((m) => {
           const disabled = m.key === 'both' && (!multiChecked || !multiSupported);
           const selected = activeMode === m.key;
           return (
-            <Pressable
+            <PressScale
               key={m.key}
               disabled={disabled}
               onPress={() => update({ monitoringMode: m.key })}
+              scaleTo={0.98}
               style={[
                 styles.modeRow,
-                { borderColor: selected ? colors.primary : colors.border, opacity: disabled ? 0.45 : 1 },
+                selected
+                  ? ({ backgroundColor: alpha(colors.primary, 0.12), borderColor: alpha(colors.primary, 0.6), boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 18, spreadDistance: -4, color: alpha(colors.primary, 0.45) }] } as any)
+                  : { backgroundColor: colors.raised, borderColor: colors.hairline },
+                { opacity: disabled ? 0.45 : 1 },
               ]}
             >
-              <View style={[styles.radio, { borderColor: selected ? colors.primary : colors.border }]}>
-                {selected && <View style={[styles.radioDot, { backgroundColor: colors.primary }]} />}
+              <View style={[styles.radio, selected ? primaryFill(colors) : { borderColor: colors.border }]}>
+                {selected && <View style={styles.radioDot} />}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.rowLabel, { color: colors.text, fontWeight: '600' }]}>{m.title}</Text>
-                <Text style={[styles.helper, { color: colors.muted }]}>
+                <Text style={[type.label, { color: colors.text }]}>{m.title}</Text>
+                <Text style={[type.caption, { color: colors.text2, marginTop: 2 }]}>
                   {disabled
                     ? multiChecked
-                      ? 'Not supported: this phone cannot run both cameras at the same time.'
-                      : 'Checking whether this phone supports it...'
+                      ? 'This phone cannot run both cameras at the same time'
+                      : 'Checking whether this phone supports it…'
                     : m.sub}
                 </Text>
               </View>
-            </Pressable>
+            </PressScale>
           );
         })}
 
         {activeMode !== 'driver' && (
-          <View style={styles.sliderBlock}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>
-              Collision warning at: {settings.collisionTtcSeconds.toFixed(1)} seconds
-            </Text>
-            <Text style={[styles.helper, { color: colors.muted }]}>
-              Warn when the time to hit the vehicle ahead drops below this. Higher warns earlier.
-            </Text>
-            <Slider
-              style={styles.slider}
-              minimumValue={1}
-              maximumValue={5}
-              step={0.1}
-              value={settings.collisionTtcSeconds}
-              minimumTrackTintColor={colors.primary}
-              maximumTrackTintColor={colors.border}
-              thumbTintColor={colors.primary}
-              onValueChange={(v) => preview({ collisionTtcSeconds: v })}
-              onSlidingComplete={(v) => update({ collisionTtcSeconds: v })}
-            />
-          </View>
+          sliderRow({ label: "Collision warning", value: settings.collisionTtcSeconds, shown: `${settings.collisionTtcSeconds.toFixed(1)} s`, help: "Warn when the time to reach the vehicle ahead drops below this. Higher warns earlier.", min: 1, max: 5, step: 0.1, k: "collisionTtcSeconds" })
         )}
-      </View>
+      </Section>
+      </FadeIn>
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Detection</Text>
+      <FadeIn index={2}>
+      <Section title="Detection">
+        {sliderRow({ label: "Eyes closed for", value: settings.drowsinessTimeSeconds, shown: `${settings.drowsinessTimeSeconds.toFixed(1)} s`, help: "How long your eyes must stay closed before the drowsiness alert starts.", min: 0.5, max: 3, step: 0.1, k: "drowsinessTimeSeconds" })}
+        {sliderRow({ label: "Sensitivity", value: settings.drowsinessSensitivity, shown: `${Math.round(settings.drowsinessSensitivity)}%`, help: "Higher flags drowsiness more easily, so partly closed eyes count. Lower needs eyes more fully closed.", min: 0, max: 100, step: 1, k: "drowsinessSensitivity" })}
+        {row({ label: "No-face alert", children: (<>
+          {toggle({ value: settings.noFaceAlert, onChange: (v) => update({ noFaceAlert: v }) })}
+        </>) })}
+        {help({ children: (<>Sound and vibrate if no face is seen for 3 seconds.</>) })}
+      </Section>
+      </FadeIn>
 
-        <View style={styles.sliderBlock}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>
-            Drowsiness Time: {settings.drowsinessTimeSeconds.toFixed(1)} seconds
-          </Text>
-          <Text style={[styles.helper, { color: colors.muted }]}>
-            How long your eyes must stay closed before the drowsiness alert starts.
-          </Text>
-          <Slider
-            style={styles.slider}
-            minimumValue={0.5}
-            maximumValue={3}
-            step={0.1}
-            value={settings.drowsinessTimeSeconds}
-            minimumTrackTintColor={colors.primary}
-            maximumTrackTintColor={colors.border}
-            thumbTintColor={colors.primary}
-            onValueChange={(v) => preview({ drowsinessTimeSeconds: v })}
-            onSlidingComplete={(v) => update({ drowsinessTimeSeconds: v })}
-          />
-        </View>
+      <FadeIn index={3}>
+      <Section title="Alerts">
+        {row({ label: "Alert sound", children: (<>
+          {toggle({ value: settings.alertSound, onChange: (v) => update({ alertSound: v }) })}
+        </>) })}
+        {row({ label: "Vibration", children: (<>
+          {toggle({ value: settings.vibration, onChange: (v) => update({ vibration: v }) })}
+        </>) })}
+        {sliderRow({ label: "Alert length", value: settings.alertDurationSeconds, shown: `${settings.alertDurationSeconds.toFixed(1)} s`, help: "How long each beep and vibration lasts. It repeats until you are alert again.", min: 0.2, max: 2, step: 0.1, k: "alertDurationSeconds" })}
+      </Section>
+      </FadeIn>
 
-        <View style={styles.sliderBlock}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>
-            Sensitivity: {Math.round(settings.drowsinessSensitivity)}%
-          </Text>
-          <Text style={[styles.helper, { color: colors.muted }]}>
-            Higher flags drowsiness more easily (partly closed eyes count). Lower needs eyes more fully closed.
-          </Text>
-          <Slider
-            style={styles.slider}
-            minimumValue={0}
-            maximumValue={100}
-            step={1}
-            value={settings.drowsinessSensitivity}
-            minimumTrackTintColor={colors.primary}
-            maximumTrackTintColor={colors.border}
-            thumbTintColor={colors.primary}
-            onValueChange={(v) => preview({ drowsinessSensitivity: v })}
-            onSlidingComplete={(v) => update({ drowsinessSensitivity: v })}
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>No Face Detected Alert</Text>
-          <Switch value={settings.noFaceAlert} onValueChange={(v) => update({ noFaceAlert: v })} trackColor={track} />
-        </View>
-        <Text style={[styles.helper, { color: colors.muted }]}>
-          Sound and vibrate if no face is seen for 3 seconds.
-        </Text>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Alerts</Text>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>Alert Sound</Text>
-          <Switch value={settings.alertSound} onValueChange={(v) => update({ alertSound: v })} trackColor={track} />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>Vibration</Text>
-          <Switch value={settings.vibration} onValueChange={(v) => update({ vibration: v })} trackColor={track} />
-        </View>
-
-        <View style={styles.sliderBlock}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>
-            Alert Duration: {settings.alertDurationSeconds.toFixed(1)} seconds
-          </Text>
-          <Text style={[styles.helper, { color: colors.muted }]}>
-            How long each beep and vibration lasts. It repeats until you are alert again.
-          </Text>
-          <Slider
-            style={styles.slider}
-            minimumValue={0.2}
-            maximumValue={2}
-            step={0.1}
-            value={settings.alertDurationSeconds}
-            minimumTrackTintColor={colors.primary}
-            maximumTrackTintColor={colors.border}
-            thumbTintColor={colors.primary}
-            onValueChange={(v) => preview({ alertDurationSeconds: v })}
-            onSlidingComplete={(v) => update({ alertDurationSeconds: v })}
-          />
-        </View>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Road warnings</Text>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>Following-distance warning</Text>
-          <Switch value={settings.followingWarning} onValueChange={(v) => update({ followingWarning: v })} trackColor={track} />
-        </View>
+      <FadeIn index={4}>
+      <Section title="Road warnings">
+        {row({ label: "Following-distance warning", children: (<>
+          {toggle({ value: settings.followingWarning, onChange: (v) => update({ followingWarning: v }) })}
+        </>) })}
         {settings.followingWarning && (
-          <View style={styles.sliderBlock}>
-            <Text style={[styles.rowLabel, { color: colors.text }]}>Minimum gap: {settings.followingGapSeconds.toFixed(1)} seconds</Text>
-            <Text style={[styles.helper, { color: colors.muted }]}>Warns when the time gap to the car ahead is shorter than this (above about 18 km/h).</Text>
-            <Slider
-              style={styles.slider} minimumValue={0.8} maximumValue={3} step={0.1}
-              value={settings.followingGapSeconds}
-              minimumTrackTintColor={colors.primary} maximumTrackTintColor={colors.border} thumbTintColor={colors.primary}
-              onValueChange={(v) => preview({ followingGapSeconds: v })}
-              onSlidingComplete={(v) => update({ followingGapSeconds: v })}
-            />
-          </View>
+          sliderRow({ label: "Minimum gap", value: settings.followingGapSeconds, shown: `${settings.followingGapSeconds.toFixed(1)} s`, help: "Warns when the time gap to the car ahead is shorter than this, above about 18 km/h.", min: 0.8, max: 3, step: 0.1, k: "followingGapSeconds" })
         )}
 
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>Lane-departure warning</Text>
-          <Switch value={settings.laneDepartureWarning} onValueChange={(v) => update({ laneDepartureWarning: v })} trackColor={track} />
-        </View>
-        <Text style={[styles.helper, { color: colors.muted }]}>Needs visible lane markings; works above 35 km/h.</Text>
+        {row({ label: "Lane-departure warning", children: (<>
+          {toggle({ value: settings.laneDepartureWarning, onChange: (v) => update({ laneDepartureWarning: v }) })}
+        </>) })}
+        {help({ children: (<>Needs visible lane markings. Works above 35 km/h.</>) })}
 
-        <Text style={[styles.rowLabel, { color: colors.text, marginTop: 18 }]}>Night / low visibility</Text>
-        <View style={{ flexDirection: 'row', marginTop: 8 }}>
-          {(['auto', 'on', 'off'] as const).map((m) => (
-            <Pressable
-              key={m}
-              onPress={() => update({ nightMode: m })}
-              style={{ paddingHorizontal: 18, paddingVertical: 8, borderRadius: 14, marginRight: 8, backgroundColor: settings.nightMode === m ? colors.primary : colors.border }}
-            >
-              <Text style={{ color: settings.nightMode === m ? '#fff' : colors.text, fontWeight: '600' }}>{m === 'auto' ? 'Auto' : m === 'on' ? 'Always on' : 'Off'}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Text style={[styles.helper, { color: colors.muted }]}>Brightens the picture and lowers the detection threshold in the dark or in rain.</Text>
+        <Text style={[type.body, { color: colors.text, marginTop: 20 }]}>Night and low visibility</Text>
+        <Segmented
+          style={styles.segment}
+          value={settings.nightMode}
+          onChange={(m) => update({ nightMode: m })}
+          options={[
+            { key: 'auto', label: 'Auto' },
+            { key: 'on', label: 'Always on' },
+            { key: 'off', label: 'Off' },
+          ]}
+        />
+        {help({ children: (<>Brightens the picture and lowers the detection threshold in the dark or in rain.</>) })}
 
-        <TouchableOpacity style={[styles.outlineButton, { borderColor: colors.primary, marginTop: 18 }]} onPress={() => navigation.navigate('Calibration')}>
-          <Text style={{ color: colors.primary }}>Calibrate distance (current ×{settings.distanceScale.toFixed(2)})</Text>
-        </TouchableOpacity>
-      </View>
+        <Button
+          title={`Calibrate distance  ×${settings.distanceScale.toFixed(2)}`}
+          variant="secondary"
+          onPress={() => navigation.navigate('Calibration')}
+          style={{ marginTop: 20 }}
+        />
+      </Section>
+      </FadeIn>
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Safety & Records</Text>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, { color: colors.text }]}>Save Incident Photos</Text>
-          <Switch
-            value={loggedIn && settings.saveDrowsyImages}
-            disabled={!loggedIn}
-            onValueChange={(v) => update({ saveDrowsyImages: v })}
-            trackColor={track}
-          />
-        </View>
-        <Text style={[styles.helper, { color: colors.muted }]}>
+      <FadeIn index={5}>
+      <Section title="Records">
+        {row({ label: "Save incident photos", children: (<>
+          {toggle({ value: loggedIn && settings.saveDrowsyImages, disabled: !loggedIn, onChange: (v) => update({ saveDrowsyImages: v }) })}
+        </>) })}
+        {help({ children: (<>
           {loggedIn
             ? 'Saves a time-stamped photo to your account when drowsiness or a collision warning is detected.'
             : 'Sign in to save snapshots to your account.'}
-        </Text>
+        </>) })}
+      </Section>
+      </FadeIn>
 
-      </View>
+      <FadeIn index={6}>
+      <Section title="Appearance">
+        <Segmented<ThemePref>
+          style={styles.segment}
+          value={pref}
+          onChange={setPref}
+          options={[
+            { key: 'system', label: 'System', icon: 'phone-portrait-outline' },
+            { key: 'light', label: 'Light', icon: 'sunny-outline' },
+            { key: 'dark', label: 'Dark', icon: 'moon-outline' },
+          ]}
+        />
+        {help({ children: (<>System follows your phone's light or dark setting.</>) })}
+      </Section>
+      </FadeIn>
 
-      <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.sectionHeading, { color: colors.text }]}>Privacy</Text>
-        <Text style={[styles.helper, { color: colors.muted }]}>
-          Your face is processed on the phone and video is never uploaded. Photos are saved only if you turn on "Save Incident Photos" and are signed in. Trips and events go to your account only when you are signed in, and you can delete them in History.
-        </Text>
-        <TouchableOpacity style={[styles.outlineButton, { borderColor: colors.primary, marginTop: 14 }]} onPress={openSetupGuide}>
-          <Text style={{ color: colors.primary }}>Show setup guide</Text>
-        </TouchableOpacity>
-      </View>
+      <FadeIn index={6}>
+      <Section title="Privacy">
+        {help({ children: (<>
+          Your face is processed on the phone and video is never uploaded. Photos are saved only if you turn on "Save incident
+          photos" and are signed in. Trips and events go to your account only when you are signed in, and you can delete them in
+          History.
+        </>) })}
+        <Button title="Show setup guide" variant="secondary" onPress={openSetupGuide} style={{ marginTop: 16 }} />
+      </Section>
+      </FadeIn>
 
-      <TouchableOpacity style={[styles.outlineButton, styles.fullWidthButton, { borderColor: colors.danger }]} onPress={reset}>
-        <Text style={{ color: colors.danger }}>{saving ? 'Saving…' : 'Reset to Defaults'}</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={[styles.primaryButton, { backgroundColor: colors.primary }]} onPress={handleStart}>
-        <Text style={styles.buttonText}>Start</Text>
-      </TouchableOpacity>
+      <Button title={saving ? 'Saving…' : 'Reset to defaults'} variant="danger" onPress={reset} style={{ marginTop: 32 }} />
+      <Button title="Start monitoring" icon="play" onPress={() => navigation.navigate('Camera')} style={{ marginTop: 12 }} />
     </ScrollView>
+    </Backdrop>
   );
 }
 
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  contentContainer: { padding: 25 },
-  title: { fontSize: 34, fontWeight: '700' },
-  noticeCard: { marginTop: 20, padding: 16, borderRadius: 16, borderWidth: 1 },
-  card: { marginTop: 20, padding: 22, borderRadius: 20 },
-  sectionHeading: { fontSize: 20, fontWeight: '700' },
-  subtext: { marginTop: 8 },
-  helper: { fontSize: 12, marginTop: 4, lineHeight: 17 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18 },
-  rowLabel: { fontSize: 15, flexShrink: 1, paddingRight: 12 },
-  sliderBlock: { marginTop: 18 },
-  modeRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 14, padding: 14, marginTop: 12 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  radioDot: { width: 11, height: 11, borderRadius: 6 },
-  slider: { width: '100%', height: 40, marginTop: 6 },
-  outlineButton: { height: 50, borderRadius: 25, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
-  fullWidthButton: { marginTop: 25 },
-  primaryButton: { height: 55, borderRadius: 30, alignItems: 'center', justifyContent: 'center', marginTop: 15 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  notice: { marginTop: 16, padding: 16 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, marginTop: 12 },
+  rowLabel: { flexShrink: 1, paddingRight: 12 },
+  help: { marginTop: 4 },
+  sliderBlock: { marginTop: 20 },
+  sliderHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  slider: { width: '100%', height: 40, marginTop: 4 },
+  modeRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 18, padding: 16, marginTop: 8 },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  radioDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' },
+  segment: { marginTop: 8, marginBottom: 4 },
 });

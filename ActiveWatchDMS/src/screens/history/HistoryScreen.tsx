@@ -10,7 +10,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import { useTheme } from '../../theme/ThemeContext';
 import { AuthContext } from '../../context/AuthContext';
@@ -18,6 +17,9 @@ import { deleteHistoryEvent, subscribeToHistory, type HistoryEvent } from '../..
 import { deleteTrip, subscribeToTrips } from '../../firebase/tripService';
 import { getLastTrip, type TripSummary } from '../../services/tripStore';
 import TripCard from './TripCard';
+import { Backdrop, FadeIn, glass, PressScale, primaryFill, Segmented, Telltale } from '../../components/ui';
+import { useTabBarSpace } from '../../navigation/GlassTabBar';
+import { radius, type } from '../../theme/type';
 import { themedAlert } from '../../components/alert/alertStore';
 
 type Tab = 'events' | 'trips';
@@ -50,9 +52,9 @@ function Chips<T extends string>({ items, value, onChange, colors }: { items: { 
   return (
     <View style={styles.chipRow}>
       {items.map((c) => (
-        <Pressable key={c.k} onPress={() => onChange(c.k)} style={[styles.chip, { backgroundColor: value === c.k ? colors.primary : colors.card }]}>
-          <Text style={{ color: value === c.k ? '#fff' : colors.text, fontSize: 12.5, fontWeight: '600' }}>{c.label}</Text>
-        </Pressable>
+        <PressScale key={c.k} onPress={() => onChange(c.k)} style={[value === c.k ? primaryFill(colors) : glass(colors, 18), styles.chip]}>
+          <Text style={[type.caption, { color: value === c.k ? colors.onPrimary : colors.text2, fontWeight: '500' }]}>{c.label}</Text>
+        </PressScale>
       ))}
     </View>
   );
@@ -70,15 +72,18 @@ function EventCard({ ev, colors, onDelete }: { ev: HistoryEvent; colors: any; on
   const isDrowsy = ev.kind === 'DROWSY';
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card }]}>
+    <View style={[glass(colors, radius.card, isDrowsy ? colors.danger : colors.warning), styles.card]}>
       <View style={styles.eventRow}>
-        <View style={{ flex: 1, paddingRight: 10 }}>
-          <Text style={[styles.eventTitle, { color: isDrowsy ? colors.danger : '#f59e0b' }]}>{KIND_TITLE[ev.kind]}</Text>
-          <Text style={[styles.meta, { color: colors.muted }]}>{ev.at.toLocaleString()}</Text>
-          {bits.length > 0 && <Text style={[styles.meta, { color: colors.muted }]}>{bits.join('  ·  ')}</Text>}
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <View style={styles.titleRow}>
+            <Telltale lit color={isDrowsy ? colors.danger : colors.warning} />
+            <Text style={[type.label, { color: colors.text, marginLeft: 8, flexShrink: 1 }]}>{KIND_TITLE[ev.kind]}</Text>
+          </View>
+          <Text style={[type.meta, styles.meta, { color: colors.muted }]}>{ev.at.toLocaleString()}</Text>
+          {bits.length > 0 && <Text style={[type.caption, styles.meta, { color: colors.text2 }]}>{bits.join('  ·  ')}</Text>}
           {ev.latitude !== null && ev.longitude !== null && (
-            <Text style={[styles.meta, { color: colors.muted }]}>
-              Location {ev.latitude.toFixed(4)}, {ev.longitude.toFixed(4)}
+            <Text style={[type.meta, styles.meta, { color: colors.muted }]}>
+              {ev.latitude.toFixed(4)}, {ev.longitude.toFixed(4)}
             </Text>
           )}
         </View>
@@ -90,13 +95,13 @@ function EventCard({ ev, colors, onDelete }: { ev: HistoryEvent; colors: any; on
       </View>
       {onDelete && (
         <Pressable onPress={onDelete} hitSlop={8} style={{ alignSelf: 'flex-end', marginTop: 8 }}>
-          <Text style={{ color: colors.danger, fontWeight: '600', fontSize: 13 }}>Delete</Text>
+          <Text style={[type.caption, { color: colors.danger, fontWeight: '500' }]}>Delete</Text>
         </Pressable>
       )}
       {uri && open && (
         <Pressable onPress={() => setOpen(false)}>
           <Image source={{ uri }} style={styles.big} resizeMode="contain" />
-          <Text style={[styles.meta, { color: colors.muted, textAlign: 'center' }]}>Tap to shrink</Text>
+          <Text style={[type.caption, styles.meta, { color: colors.muted, textAlign: 'center' }]}>Tap to close</Text>
         </Pressable>
       )}
     </View>
@@ -106,7 +111,7 @@ function EventCard({ ev, colors, onDelete }: { ev: HistoryEvent; colors: any; on
 export default function HistoryScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabSpace = useTabBarSpace();
   const { user, guest, loading: authLoading } = useContext(AuthContext) as any;
   const uid: string | null = user?.uid ?? null;
 
@@ -186,43 +191,39 @@ export default function HistoryScreen() {
     : 'Finished monitoring sessions appear here (sessions shorter than 20 seconds are skipped).';
 
   const empty = (
-    <View style={[styles.emptyCard, { backgroundColor: colors.card }]}>
-      <Text style={{ color: colors.text, fontSize: 20 }}>{!uid && guest ? 'Guest Mode' : emptyTitle}</Text>
-      <Text style={{ color: colors.muted, marginTop: 10, textAlign: 'center' }}>{emptyText}</Text>
+    <View style={[glass(colors), styles.emptyCard]}>
+      <Text style={[type.heading, { color: colors.text }]}>{!uid && guest ? 'Guest mode' : emptyTitle}</Text>
+      <Text style={[type.caption, { color: colors.text2, marginTop: 8, textAlign: 'center' }]}>{emptyText}</Text>
     </View>
   );
 
-  const listPadding = { paddingBottom: tabBarHeight + 24, paddingHorizontal: 25, flexGrow: 1 };
+  const listPadding = { paddingBottom: tabSpace, paddingHorizontal: 20, flexGrow: 1 };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top + 40 }]}>
-      <Text style={[styles.title, { color: colors.text }]}>History</Text>
+    <Backdrop style={{ paddingTop: insets.top + 16 }}>
+      <Text style={[type.display, styles.title, { color: colors.text }]}>History</Text>
 
-      <View style={[styles.segment, { backgroundColor: colors.card }]}>
-        {(['events', 'trips'] as Tab[]).map((t) => (
-          <Pressable
-            key={t}
-            onPress={() => setTab(t)}
-            style={[styles.segBtn, tab === t && { backgroundColor: colors.primary }]}
-          >
-            <Text style={{ color: tab === t ? '#fff' : colors.text, fontWeight: '600' }}>
-              {t === 'events' ? 'Events' : 'Trips'}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <Segmented<Tab>
+        style={styles.segment}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { key: 'events', label: 'Events', icon: 'warning-outline' },
+          { key: 'trips', label: 'Trips', icon: 'car-outline' },
+        ]}
+      />
 
-      <View style={{ paddingHorizontal: 25 }}>
+      <View style={{ paddingHorizontal: 20 }}>
         {tab === 'events' && <Chips items={KIND_CHIPS} value={kindF} onChange={setKindF} colors={colors} />}
         <Chips items={TIME_CHIPS} value={timeF} onChange={setTimeF} colors={colors} />
         {uid && shownCount > 0 && (
-          <Pressable onPress={delAll} hitSlop={8} style={{ alignSelf: 'flex-end', marginBottom: 6 }}>
-            <Text style={{ color: colors.danger, fontSize: 12.5, fontWeight: '600' }}>Delete all shown ({shownCount})</Text>
+          <Pressable onPress={delAll} hitSlop={8} style={{ alignSelf: 'flex-end', marginBottom: 8 }}>
+            <Text style={[type.caption, { color: colors.danger, fontWeight: '500' }]}>Delete {shownCount} shown</Text>
           </Pressable>
         )}
       </View>
 
-      {error && <Text style={styles.error}>Could not load everything: {error}</Text>}
+      {error && <Text style={[type.caption, styles.error, { color: colors.danger }]}>Could not load everything: {error}</Text>}
 
       {busy ? (
         <View style={styles.loadingWrap}>
@@ -233,7 +234,7 @@ export default function HistoryScreen() {
           key="events"
           data={shownEvents}
           keyExtractor={(e) => e.id}
-          renderItem={({ item }) => <EventCard ev={item} colors={colors} onDelete={uid ? () => delEvent(item) : undefined} />}
+          renderItem={({ item, index }) => <FadeIn index={Math.min(index, 6)}><EventCard ev={item} colors={colors} onDelete={uid ? () => delEvent(item) : undefined} /></FadeIn>}
           contentContainerStyle={listPadding}
           ListEmptyComponent={empty}
           showsVerticalScrollIndicator={false}
@@ -243,30 +244,29 @@ export default function HistoryScreen() {
           key="trips"
           data={shownTrips}
           keyExtractor={(t, i) => t.startedAtIso + i}
-          renderItem={({ item }) => <TripCard trip={item} colors={colors} onDelete={uid && (item as any).id ? () => delTrip(item) : undefined} />}
+          renderItem={({ item, index }) => <FadeIn index={Math.min(index, 6)}><TripCard trip={item} colors={colors} onDelete={uid && (item as any).id ? () => delTrip(item) : undefined} /></FadeIn>}
           contentContainerStyle={listPadding}
           ListEmptyComponent={empty}
           showsVerticalScrollIndicator={false}
         />
       )}
-    </View>
+    </Backdrop>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  title: { fontSize: 32, fontWeight: '700', textAlign: 'center' },
-  segment: { flexDirection: 'row', alignSelf: 'center', borderRadius: 22, padding: 4, marginTop: 14, marginBottom: 12 },
-  segBtn: { paddingHorizontal: 28, paddingVertical: 9, borderRadius: 18 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, marginRight: 8, marginBottom: 6 },
-  error: { color: '#ef4444', textAlign: 'center', marginHorizontal: 25, marginBottom: 10, fontSize: 12 },
-  loadingWrap: { marginTop: 60, alignItems: 'center' },
-  emptyCard: { marginTop: 30, padding: 30, borderRadius: 20, alignItems: 'center' },
-  card: { padding: 18, borderRadius: 18, marginBottom: 14 },
+  title: { paddingHorizontal: 20 },
+  segment: { marginHorizontal: 20, marginTop: 16, marginBottom: 12 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 4 },
+  chip: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', marginRight: 8, marginBottom: 8 },
+  error: { textAlign: 'center', marginHorizontal: 20, marginBottom: 8 },
+  loadingWrap: { marginTop: 64, alignItems: 'center' },
+  emptyCard: { marginTop: 24, padding: 32, alignItems: 'center' },
+
+  card: { padding: 20, marginBottom: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center' },
   eventRow: { flexDirection: 'row', alignItems: 'center' },
-  eventTitle: { fontSize: 16, fontWeight: '700' },
-  meta: { marginTop: 5, fontSize: 12.5, lineHeight: 17 },
-  thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: '#0002' },
-  big: { width: '100%', height: 260, marginTop: 12, borderRadius: 12, backgroundColor: '#000' },
+  meta: { marginTop: 4 },
+  thumb: { width: 72, height: 72, borderRadius: 16, backgroundColor: '#0002' },
+  big: { width: '100%', height: 260, marginTop: 12, borderRadius: 16, backgroundColor: '#000' },
 });

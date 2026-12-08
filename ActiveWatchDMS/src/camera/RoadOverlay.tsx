@@ -3,6 +3,8 @@
 // Draws over a full-screen preview that uses resizeMode "cover".
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { HUD, HUD_MONO } from './hud';
 import { ROAD_CLASSES } from '../ml/collision/yoloDecoder';
 import type { RoadDetections } from '../ml/collision/useRoadMonitor';
 import type { CollisionSnapshot } from '../ml/collision/ttcEstimator';
@@ -88,10 +90,10 @@ export default function RoadOverlay({
             style={{
               position: 'absolute',
               left: (sg.x0 + sg.x1) / 2 - len / 2,
-              top: (sg.y0 + sg.y1) / 2 - 1.5,
+              top: (sg.y0 + sg.y1) / 2 - 1,
               width: len,
-              height: 3,
-              backgroundColor: 'rgba(56,189,248,0.75)',
+              height: 2,
+              backgroundColor: HUD.idle,
               transform: [{ rotate: `${Math.atan2(dy, dx)}rad` }],
             }}
           />
@@ -100,10 +102,10 @@ export default function RoadOverlay({
 
       {boxes.map((b) => {
         const color =
-          b.risk === 'COLLISION' ? '#ef4444'
-          : b.risk === 'CAUTION' ? '#f59e0b'
-          : b.isTarget ? '#22c55e'
-          : 'rgba(255,255,255,0.45)';
+          b.risk === 'COLLISION' ? HUD.red
+          : b.risk === 'CAUTION' ? HUD.amber
+          : b.isTarget ? HUD.text
+          : HUD.idle;
         return (
           <View
             key={b.key}
@@ -119,7 +121,7 @@ export default function RoadOverlay({
         <View pointerEvents="none" style={styles.chip}>
           <Text style={styles.chipText}>
             TTC {road.ttcSeconds!.toFixed(1)} s
-            {road.distanceMeters !== null ? `  ·  ~${road.distanceMeters.toFixed(0)} m` : ''}
+            {road.distanceMeters !== null ? `  ·  ${road.distanceMeters.toFixed(0)} m` : ''}
           </Text>
         </View>
       )}
@@ -127,10 +129,10 @@ export default function RoadOverlay({
       {showHud && (collision || caution) && (
         <View
           pointerEvents="none"
-          style={[styles.banner, { backgroundColor: collision ? 'rgba(239,68,68,0.92)' : 'rgba(245,158,11,0.92)' }]}
+          style={[styles.banner, { backgroundColor: collision ? HUD.red : HUD.amber }]}
         >
-          <Text style={styles.bannerIcon}>⚠</Text>
-          <Text style={styles.bannerText}>{road.message || 'COLLISION WARNING'}</Text>
+          <Ionicons name="warning" size={24} color={collision ? '#FFFFFF' : HUD.ink} style={{ marginRight: 12 }} />
+          <Text style={[styles.bannerText, { color: collision ? '#FFFFFF' : HUD.ink }]}>{road.message || 'Collision warning'}</Text>
         </View>
       )}
     </>
@@ -138,17 +140,16 @@ export default function RoadOverlay({
 }
 
 const styles = StyleSheet.create({
-  box: { position: 'absolute', borderWidth: 3, borderRadius: 8 },
-  label: { color: 'white', fontSize: 12, fontWeight: '600', maxWidth: '100%', backgroundColor: 'rgba(0,0,0,0.55)', alignSelf: 'flex-start', paddingHorizontal: 4 },
+  box: { position: 'absolute', borderWidth: 2, borderRadius: 6 },
+  label: { color: HUD.text, fontSize: 11, lineHeight: 16, fontFamily: HUD_MONO, maxWidth: '100%', backgroundColor: HUD.glassStrong, alignSelf: 'flex-start', paddingHorizontal: 4, borderBottomRightRadius: 4 },
   chip: {
-    position: 'absolute', top: 60, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
+    position: 'absolute', top: 64, alignSelf: 'center', backgroundColor: HUD.glass, borderWidth: 1, borderColor: HUD.hairline,
+    paddingHorizontal: 12, height: 36, justifyContent: 'center', borderRadius: 10,
   },
-  chipText: { color: 'white', fontSize: 15, fontWeight: '600' },
+  chipText: { color: HUD.text, fontSize: 15, fontFamily: HUD_MONO, fontVariant: ['tabular-nums'] },
   banner: {
-    position: 'absolute', top: 110, left: 20, right: 20, borderRadius: 14,
-    paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', top: 112, left: 12, right: 12, borderRadius: 24,
+    paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center',
   },
-  bannerIcon: { color: 'white', fontSize: 28, marginRight: 10 },
-  bannerText: { color: 'white', fontSize: 18, fontWeight: 'bold', letterSpacing: 0.5, flexShrink: 1 },
+  bannerText: { fontSize: 20, lineHeight: 24, fontWeight: '600', flexShrink: 1 },
 });

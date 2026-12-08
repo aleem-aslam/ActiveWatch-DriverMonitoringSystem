@@ -1,6 +1,5 @@
 // src/ml/collision/laneDeparture.ts
 // Lane-departure warning from the lane lines the detector already finds.
-//
 // Position in the lane (in lane widths): where the middle of the two lane lines is, seen from
 // a camera that points along the road (the vanishing point corrects a turned phone).
 //   offset > 0  you are right of the lane centre,  offset < 0  left of it.

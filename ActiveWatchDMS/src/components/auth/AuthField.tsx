@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTheme } from '../../theme/ThemeContext';
+import { alpha } from '../ui';
 
 type Props = {
   icon: string;
@@ -26,10 +27,12 @@ export default function AuthField({ icon, placeholder, value, onChangeText, secu
     <View
       style={[
         styles.box,
-        { backgroundColor: colors.card, borderColor: focus ? colors.primary : colors.border, borderWidth: focus ? 1.5 : 1 },
+        focus
+          ? ({ backgroundColor: alpha(colors.primary, 0.08), borderColor: alpha(colors.primary, 0.7), boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 16, spreadDistance: -4, color: alpha(colors.primary, 0.5) }] } as any)
+          : { backgroundColor: colors.raised, borderColor: colors.hairline },
       ]}
     >
-      <Ionicons name={icon as any} size={20} color={focus ? colors.primary : colors.muted} />
+      <Ionicons name={icon as any} size={18} color={focus ? colors.primary : colors.muted} />
       <TextInput
         style={[styles.input, { color: colors.text }]}
         placeholder={placeholder}
@@ -48,7 +51,7 @@ export default function AuthField({ icon, placeholder, value, onChangeText, secu
       />
       {secure && (
         <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10}>
-          <Ionicons name={(hidden ? 'eye-outline' : 'eye-off-outline') as any} size={20} color={colors.muted} />
+          <Ionicons name={(hidden ? 'eye-outline' : 'eye-off-outline') as any} size={18} color={colors.muted} />
         </Pressable>
       )}
     </View>
@@ -56,6 +59,6 @@ export default function AuthField({ icon, placeholder, value, onChangeText, secu
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: 'row', alignItems: 'center', height: 56, borderRadius: 16, paddingHorizontal: 16, marginBottom: 14 },
-  input: { flex: 1, fontSize: 16, marginLeft: 12, paddingVertical: 0 },
+  box: { flexDirection: 'row', alignItems: 'center', height: 52, borderRadius: 26, borderWidth: 1, paddingHorizontal: 20, marginBottom: 12 },
+  input: { flex: 1, fontSize: 15, marginLeft: 12, paddingVertical: 0 },
 });

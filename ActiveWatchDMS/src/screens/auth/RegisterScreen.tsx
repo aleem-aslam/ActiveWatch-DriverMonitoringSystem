@@ -42,20 +42,20 @@ export default function RegisterScreen({ navigation }: any) {
   }
 
   return (
-    <AuthLayout title="Create account" subtitle="Join ActiveWatch and monitor your driving safety" icon="person-add" compact>
+    <AuthLayout title="Create account" subtitle="Your trips, incident photos and settings stay on your account" compact>
       <AuthField icon="mail-outline" placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" editable={!loading} returnKeyType="next" />
       <AuthField icon="lock-closed-outline" placeholder="Password (6+ characters)" value={password} onChangeText={setPassword} secure editable={!loading} returnKeyType="next" />
       <AuthField icon="shield-checkmark-outline" placeholder="Confirm password" value={confirmPassword} onChangeText={setConfirmPassword} secure editable={!loading} returnKeyType="go" onSubmitEditing={handleRegister} />
 
-      <PrimaryButton title="Create Account" onPress={handleRegister} loading={loading} />
+      <PrimaryButton title="Create account" onPress={handleRegister} loading={loading} />
 
-      <TouchableOpacity onPress={() => navigation.navigate('Login')} disabled={loading} style={{ marginTop: 22 }}>
+      <TouchableOpacity onPress={() => navigation.navigate('Login')} disabled={loading} style={{ marginTop: 24 }}>
         <Text style={[styles.center, { color: colors.muted }]}>
-          Already have an account? <Text style={{ color: colors.primary, fontWeight: '700' }}>Sign in</Text>
+          Already have an account? <Text style={{ color: colors.text, fontWeight: '500' }}>Sign in</Text>
         </Text>
       </TouchableOpacity>
     </AuthLayout>
   );
 }
 
-const styles = StyleSheet.create({ center: { textAlign: 'center', fontSize: 14.5 } });
+const styles = StyleSheet.create({ center: { textAlign: 'center', fontSize: 14 } });

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
@@ -11,12 +10,15 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 
 import { useTheme } from "../../theme/ThemeContext";
 import { AuthContext } from "../../context/AuthContext";
 import { logoutUser } from "../../firebase/auth";
 import { updateUserDocument } from "../../firebase/userService";
+import Ionicons from "@react-native-vector-icons/ionicons";
+import { type } from "../../theme/type";
+import { Backdrop, Button, FadeIn, Instrument, primaryFill, Section } from "../../components/ui";
+import { useTabBarSpace } from "../../navigation/GlassTabBar";
 
 interface EditForm {
   fullName: string;
@@ -35,7 +37,7 @@ interface EditForm {
 export default function ProfileScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabSpace = useTabBarSpace();
 
   const { user, profile: userDoc, loading, guest, setGuest, refreshProfile } =
     useContext(AuthContext);
@@ -62,9 +64,9 @@ export default function ProfileScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.loadingContainer, { backgroundColor: colors.background }]}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
+      <Backdrop style={styles.loadingContainer}>
+        <ActivityIndicator color={colors.text2} />
+      </Backdrop>
     );
   }
 
@@ -126,17 +128,16 @@ export default function ProfileScreen() {
 
   const inputStyle = [
     styles.input,
-    { color: colors.text, borderColor: colors.border, backgroundColor: colors.background },
+    { color: colors.text, borderColor: colors.border, backgroundColor: colors.raised },
   ];
 
   const renderField = (label: string, value: string, onChange: (v: string) => void, opts: { keyboardType?: any; autoCapitalize?: any } = {}) => (
     <>
-      <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
+      <Text style={[type.caption, styles.label, { color: colors.text2 }]}>{label}</Text>
       <TextInput
         style={inputStyle}
         value={value}
         onChangeText={onChange}
-        placeholder={label}
         placeholderTextColor={colors.muted}
         keyboardType={opts.keyboardType}
         autoCapitalize={opts.autoCapitalize}
@@ -144,199 +145,152 @@ export default function ProfileScreen() {
     </>
   );
 
+  // One "label .... value" line; empty values read as a quiet dash.
+  const item = (label: string, value?: string | number | null, mono = false) => (
+    <View key={label} style={[styles.item, { borderTopColor: colors.hairline }]}>
+      <Text style={[type.body, { color: colors.text2 }]}>{label}</Text>
+      <Text style={[mono ? type.meta : type.body, { color: value ? colors.text : colors.muted, fontSize: 15, flexShrink: 1, textAlign: "right", marginLeft: 16 }]}>
+        {value || "Not added"}
+      </Text>
+    </View>
+  );
+
+  const displayName = loggedIn ? userDoc?.fullName || user?.email || "" : "Guest";
+  const initials = loggedIn
+    ? displayName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w: string) => w[0]!.toUpperCase()).join("")
+    : "";
+
   return (
+    <Backdrop>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
-        style={{ flex: 1, backgroundColor: colors.background }}
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingTop: insets.top + 20, paddingBottom: tabBarHeight + 24 },
-        ]}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: tabSpace }}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.title, { color: colors.text }]}>Profile</Text>
+        <Text style={[type.display, { color: colors.text }]}>Profile</Text>
 
-        <View style={[styles.profileCard, { backgroundColor: colors.card }]}>
-          <Text style={styles.avatar}>{loggedIn ? "👤" : "🚗"}</Text>
-          <Text style={[styles.name, { color: colors.text }]}>
-            {loggedIn ? userDoc?.fullName || user?.email : "Guest User"}
-          </Text>
-          <Text style={[styles.email, { color: colors.muted }]}>
-            {loggedIn ? user?.email : "Using ActiveWatch without account"}
-          </Text>
-        </View>
+        <FadeIn index={0}>
+          <Instrument style={styles.identity}>
+            <View style={[styles.avatar, primaryFill(colors)]}>
+              {initials ? (
+                <Text style={[type.title, { color: colors.onPrimary }]}>{initials}</Text>
+              ) : (
+                <Ionicons name="person-outline" size={30} color={colors.onPrimary} />
+              )}
+            </View>
+            <Text style={[type.title, { color: colors.instrumentText, marginTop: 16, textAlign: "center" }]} numberOfLines={1}>
+              {displayName}
+            </Text>
+            <Text style={[type.caption, { color: colors.instrumentText2, marginTop: 4, textAlign: "center" }]} numberOfLines={1}>
+              {loggedIn ? user?.email : "Using ActiveWatch without an account"}
+            </Text>
+          </Instrument>
+        </FadeIn>
 
         {loggedIn ? (
           <>
-            <View style={[styles.section, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.heading, { color: colors.text }]}>Account Details</Text>
-
+            <FadeIn index={1}>
+            <Section title="Account">
               {isEditing ? (
                 <>
-                  {renderField("Full Name", form.fullName, (v) => setForm((f) => ({ ...f, fullName: v })))}
+                  {renderField("Full name", form.fullName, (v) => setForm((f) => ({ ...f, fullName: v })))}
                   {renderField("Phone", form.phone, (v) => setForm((f) => ({ ...f, phone: v })), { keyboardType: "phone-pad" })}
                 </>
               ) : (
-                <Text style={[styles.item, { color: colors.muted }]}>
-                  Phone: {userDoc?.phone || "Not added"}
-                </Text>
+                item("Phone", userDoc?.phone, true)
               )}
+              {item("Sign-in method", userDoc?.provider || "password")}
+            </Section>
+            </FadeIn>
 
-              <Text style={[styles.item, { color: colors.muted }]}>
-                Provider: {userDoc?.provider || "password"}
-              </Text>
-            </View>
-
-            <View style={[styles.section, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.heading, { color: colors.text }]}>Driver Profile</Text>
-
+            <FadeIn index={2}>
+            <Section title="Driver">
               {isEditing ? (
                 <>
                   {renderField("Age", form.age, (v) => setForm((f) => ({ ...f, age: v })), { keyboardType: "numeric" })}
                   {renderField("Gender", form.gender, (v) => setForm((f) => ({ ...f, gender: v })))}
                   {renderField("Experience (years)", form.experienceYears, (v) => setForm((f) => ({ ...f, experienceYears: v.replace(/[^0-9]/g, "") })), { keyboardType: "numeric" })}
-                  {renderField("License Number", form.licenseNumber, (v) => setForm((f) => ({ ...f, licenseNumber: v })), { autoCapitalize: "characters" })}
-                  {renderField("License Expiry", form.licenseExpiry, (v) => setForm((f) => ({ ...f, licenseExpiry: v })))}
+                  {renderField("License number", form.licenseNumber, (v) => setForm((f) => ({ ...f, licenseNumber: v })), { autoCapitalize: "characters" })}
+                  {renderField("License expiry", form.licenseExpiry, (v) => setForm((f) => ({ ...f, licenseExpiry: v })))}
                 </>
               ) : (
                 <>
-                  <Text style={[styles.item, { color: colors.muted }]}>Age: {driverProfile?.age || "Not added"}</Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>Gender: {driverProfile?.gender || "Not added"}</Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>
-                    Experience: {driverProfile?.experienceYears || 0} years
-                  </Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>
-                    License: {driverProfile?.licenseNumber || "Not added"}
-                  </Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>
-                    License Expiry: {driverProfile?.licenseExpiry || "Not added"}
-                  </Text>
+                  {item("Age", driverProfile?.age, true)}
+                  {item("Gender", driverProfile?.gender)}
+                  {item("Experience", `${driverProfile?.experienceYears || 0} years`, true)}
+                  {item("License", driverProfile?.licenseNumber, true)}
+                  {item("License expiry", driverProfile?.licenseExpiry, true)}
                 </>
               )}
-            </View>
+            </Section>
+            </FadeIn>
 
-            <View style={[styles.section, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.heading, { color: colors.text }]}>Vehicle</Text>
-
+            <FadeIn index={3}>
+            <Section title="Vehicle">
               {isEditing ? (
                 <>
                   {renderField("Brand", form.vehicleBrand, (v) => setForm((f) => ({ ...f, vehicleBrand: v })))}
                   {renderField("Model", form.vehicleModel, (v) => setForm((f) => ({ ...f, vehicleModel: v })))}
                   {renderField("Year", form.vehicleYear, (v) => setForm((f) => ({ ...f, vehicleYear: v })), { keyboardType: "numeric" })}
-                  {renderField("Registration Number", form.vehicleRegistration, (v) => setForm((f) => ({ ...f, vehicleRegistration: v })), { autoCapitalize: "characters" })}
+                  {renderField("Registration number", form.vehicleRegistration, (v) => setForm((f) => ({ ...f, vehicleRegistration: v })), { autoCapitalize: "characters" })}
                 </>
               ) : (
                 <>
-                  <Text style={[styles.item, { color: colors.muted }]}>
-                    {vehicle?.brand || vehicle?.model ? `${vehicle?.brand || ""} ${vehicle?.model || ""}`.trim() : "Not added"}
-                  </Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>Year: {vehicle?.year || "Not added"}</Text>
-                  <Text style={[styles.item, { color: colors.muted }]}>
-                    Registration: {vehicle?.registrationNumber || "Not added"}
-                  </Text>
+                  {item("Car", `${vehicle?.brand || ""} ${vehicle?.model || ""}`.trim())}
+                  {item("Year", vehicle?.year, true)}
+                  {item("Registration", vehicle?.registrationNumber, true)}
                 </>
               )}
-            </View>
+            </Section>
+            </FadeIn>
 
             {isEditing ? (
               <View style={styles.editActionsRow}>
-                <TouchableOpacity
-                  style={[styles.outlineButton, styles.halfButton, { borderColor: colors.muted }]}
-                  onPress={cancelEditing}
-                  disabled={saving}
-                  accessibilityRole="button"
-                >
-                  <Text style={{ color: colors.text }}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.primaryButton,
-                    styles.halfButton,
-                    { backgroundColor: colors.primary, opacity: saving ? 0.6 : 1 },
-                  ]}
-                  onPress={handleSaveProfile}
-                  disabled={saving}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.buttonText}>{saving ? "Saving…" : "Save Changes"}</Text>
-                </TouchableOpacity>
+                <Button title="Cancel" variant="secondary" onPress={cancelEditing} disabled={saving} style={{ flex: 1 }} />
+                <Button title="Save changes" onPress={handleSaveProfile} loading={saving} style={{ flex: 1 }} />
               </View>
             ) : (
-              <TouchableOpacity
-                style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-                onPress={startEditing}
-                accessibilityRole="button"
-              >
-                <Text style={styles.buttonText}>Edit Profile</Text>
-              </TouchableOpacity>
+              <Button title="Edit profile" onPress={startEditing} style={{ marginTop: 32 }} />
             )}
 
-            <TouchableOpacity
-              style={[styles.dangerButton, { backgroundColor: colors.danger }]}
-              onPress={handleLogout}
-              accessibilityRole="button"
-            >
-              <Text style={styles.buttonText}>Logout</Text>
-            </TouchableOpacity>
+            <Button title="Log out" variant="danger" onPress={handleLogout} style={{ marginTop: 12 }} />
           </>
         ) : (
           <>
-            <View style={[styles.section, { backgroundColor: colors.surface }]}>
-              <Text style={[styles.heading, { color: colors.text }]}>Guest Mode</Text>
-              <Text style={[styles.item, { color: colors.muted }]}>
-                Sign in or create an account to save:
-              </Text>
-              <Text style={[styles.item, { color: colors.muted }]}>✓ Driving history</Text>
-              <Text style={[styles.item, { color: colors.muted }]}>✓ Accident records</Text>
-              <Text style={[styles.item, { color: colors.muted }]}>✓ Personal settings</Text>
-            </View>
+            <FadeIn index={4}>
+            <Section title="Guest mode">
+              <Text style={[type.caption, { color: colors.text2 }]}>Sign in or create an account to keep:</Text>
+              {[
+                { icon: "time-outline", label: "Trip history" },
+                { icon: "camera-outline", label: "Incident records and photos" },
+                { icon: "options-outline", label: "Your settings" },
+              ].map((r) => (
+                <View key={r.label} style={styles.perk}>
+                  <Ionicons name={r.icon as any} size={18} color={colors.text2} />
+                  <Text style={[type.body, { color: colors.text, marginLeft: 12 }]}>{r.label}</Text>
+                </View>
+              ))}
+            </Section>
+            </FadeIn>
 
-            <TouchableOpacity
-              style={[styles.primaryButton, { backgroundColor: colors.primary }]}
-              onPress={() => setGuest(false)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.buttonText}>Sign In</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.outlineButton, { borderColor: colors.primary }]}
-              onPress={() => setGuest(false)}
-              accessibilityRole="button"
-            >
-              <Text style={{ color: colors.primary }}>Create Account</Text>
-            </TouchableOpacity>
+            <Button title="Sign in" onPress={() => setGuest(false)} style={{ marginTop: 32 }} />
+            <Button title="Create account" variant="secondary" onPress={() => setGuest(false)} style={{ marginTop: 12 }} />
           </>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
+    </Backdrop>
   );
 }
 
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, alignItems: "center", justifyContent: "center" },
-  contentContainer: { padding: 25 },
-  title: { fontSize: 34, fontWeight: "700" },
-  profileCard: { marginTop: 30, padding: 25, borderRadius: 25, alignItems: "center" },
-  avatar: { fontSize: 55 },
-  name: { fontSize: 24, fontWeight: "700", marginTop: 15 },
-  email: { marginTop: 8 },
-  section: { marginTop: 20, padding: 22, borderRadius: 20 },
-  heading: { fontSize: 20, fontWeight: "700" },
-  item: { marginTop: 12, fontSize: 15 },
-  label: { marginTop: 12, fontSize: 13, fontWeight: "600" },
-  input: {
-    marginTop: 6,
-    height: 46,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  primaryButton: { height: 55, borderRadius: 30, alignItems: "center", justifyContent: "center", marginTop: 25 },
-  dangerButton: { height: 55, borderRadius: 30, alignItems: "center", justifyContent: "center", marginTop: 15 },
-  outlineButton: { height: 55, borderRadius: 30, borderWidth: 1, alignItems: "center", justifyContent: "center", marginTop: 15 },
-  editActionsRow: { flexDirection: "row", gap: 12, marginTop: 25 },
-  halfButton: { flex: 1, marginTop: 0 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  identity: { alignItems: "center", marginTop: 24, paddingVertical: 28, paddingHorizontal: 20 },
+  avatar: { width: 80, height: 80, borderRadius: 40, alignItems: "center", justifyContent: "center" },
+  item: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth },
+  label: { marginTop: 12 },
+  input: { marginTop: 4, height: 48, borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, fontSize: 15 },
+  editActionsRow: { flexDirection: "row", gap: 12, marginTop: 32 },
+  perk: { flexDirection: "row", alignItems: "center", height: 40, marginTop: 4 },
 });

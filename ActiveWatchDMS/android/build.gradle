@@ -21,3 +21,9 @@ buildscript {
         classpath('com.google.gms:google-services:4.4.2')
     }
 }
+// @react-native-community/blur depends on Dimezis BlurView, which is published on JitPack
+allprojects {
+    repositories {
+        maven { url 'https://jitpack.io' }
+    }
+}

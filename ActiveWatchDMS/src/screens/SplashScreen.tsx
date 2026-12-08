@@ -1,63 +1,95 @@
-// screens/splash/SplashScreen.tsx — navigation prop and timer removed
+// Splash: the eagle mark rises in with one blue halo sweeping out from it, then the name.
+// A row of LED dots runs while the app loads. RootNavigator switches away from this
+// automatically once AuthContext.loading becomes false.
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
+import { Animated, Image, StyleSheet, View } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { motion, type } from '../theme/type';
+import { alpha, Backdrop } from '../components/ui';
+
+const LOGO = require('../assets/logos/dms-logo.png');
+const DOTS = 7;
 
 export default function SplashScreen() {
   const { colors } = useTheme();
-
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.85)).current;
-  const subtitleOpacity = useRef(new Animated.Value(0)).current;
-  const ringScale = useRef(new Animated.Value(1)).current;
-  const ringOpacity = useRef(new Animated.Value(0.5)).current;
+  const logo = useRef(new Animated.Value(0)).current;
+  const halo = useRef(new Animated.Value(0)).current;
+  const text = useRef(new Animated.Value(0)).current;
+  const run = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.sequence([
       Animated.parallel([
-        Animated.spring(logoScale, { toValue: 1, friction: 5, tension: 40, useNativeDriver: true }),
-        Animated.timing(logoOpacity, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.spring(logo, { toValue: 1, ...motion.spring, useNativeDriver: true }),
+        Animated.timing(halo, { toValue: 1, duration: 1100, easing: motion.easing, useNativeDriver: true }),
       ]),
-      Animated.timing(subtitleOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
     ]).start();
-
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(ringScale, { toValue: 1.6, duration: 1400, easing: Easing.out(Easing.ease), useNativeDriver: true }),
-          Animated.timing(ringOpacity, { toValue: 0, duration: 1400, easing: Easing.out(Easing.ease), useNativeDriver: true }),
-        ]),
-        Animated.timing(ringScale, { toValue: 1, duration: 0, useNativeDriver: true }),
-        Animated.timing(ringOpacity, { toValue: 0.5, duration: 0, useNativeDriver: true }),
-      ])
-    );
-    pulse.start();
-
-    return () => pulse.stop();
-    // No setTimeout, no navigation.replace — RootNavigator switches away from
-    // this automatically once AuthContext.loading becomes false.
-  }, []);
+    Animated.timing(text, { toValue: 1, duration: motion.enter, delay: 260, easing: motion.easing, useNativeDriver: true }).start();
+    // loading indicator: a lit dot travels along the row
+    const loop = Animated.loop(Animated.timing(run, { toValue: DOTS, duration: 1100, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [logo, halo, text, run]);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.logoWrap}>
-        
-        <Animated.View style={[styles.ring, { borderColor: colors.primary, opacity: ringOpacity, transform: [{ scale: ringScale }] }]} />
-        <Animated.Text style={[styles.logo, { color: colors.primary, opacity: logoOpacity, transform: [{ scale: logoScale }] }]}>
-          ActiveWatch
-        </Animated.Text>
+    <Backdrop style={styles.container}>
+      <View style={styles.center}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.halo,
+            {
+              borderColor: alpha(colors.primary, 0.8),
+              opacity: halo.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.9, 0] }),
+              transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [0.8, 2.2] }) }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={{
+            opacity: logo,
+            transform: [{ scale: logo.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) }],
+            boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 40, spreadDistance: 0, color: alpha(colors.primary, 0.55) }],
+            borderRadius: 52,
+          } as any}
+        >
+          <Image source={LOGO} style={[styles.logo, { borderColor: colors.glassEdge }]} />
+        </Animated.View>
+
+        <Animated.View style={{ alignItems: 'center', opacity: text, transform: [{ translateY: text.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
+          <Animated.Text style={[styles.name, { color: colors.text }]}>ActiveWatch</Animated.Text>
+          <Animated.Text style={[type.caption, { color: colors.text2, marginTop: 4 }]}>Driver monitoring</Animated.Text>
+        </Animated.View>
+
+        <View style={styles.dots}>
+          {Array.from({ length: DOTS }).map((_, i) => (
+            <Animated.View
+              key={i}
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: colors.primaryHi,
+                  opacity: run.interpolate({
+                    inputRange: [i - 1, i, i + 1, i + 2],
+                    outputRange: [0.15, 1, 0.35, 0.15],
+                    extrapolate: 'clamp',
+                  }),
+                },
+              ]}
+            />
+          ))}
+        </View>
       </View>
-      <Animated.Text style={[styles.subtitle, { color: colors.muted, opacity: subtitleOpacity }]}>
-        Driver Monitoring System
-      </Animated.Text>
-    </View>
+    </Backdrop>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  logoWrap: { alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: 140, height: 140, borderRadius: 70, borderWidth: 2 },
-  logo: { fontSize: 42, fontWeight: '800' },
-  subtitle: { marginTop: 12, fontSize: 16 },
+  center: { alignItems: 'center' },
+  halo: { position: 'absolute', top: 0, width: 104, height: 104, borderRadius: 52, borderWidth: 2 },
+  logo: { width: 104, height: 104, borderRadius: 52, borderWidth: 1 },
+  name: { fontSize: 28, lineHeight: 34, fontWeight: '500', marginTop: 24 },
+  dots: { flexDirection: 'row', marginTop: 40, gap: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
 });

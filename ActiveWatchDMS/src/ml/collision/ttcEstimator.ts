@@ -547,9 +547,9 @@ export class TtcEstimator {
 function messageFor(level: CollisionLevel, reason: WarningReason): string {
   if (level === 'SAFE') return '';
   const base =
-    reason === 'HARD_BRAKING' ? 'SUDDEN BRAKING AHEAD'
-    : reason === 'TAILGATING' ? 'FOLLOWING TOO CLOSE'
-    : reason === 'CROSSING' ? 'VEHICLE CROSSING'
-    : 'COLLISION WARNING';
-  return level === 'COLLISION' ? base : `CAUTION: ${base}`;
+    reason === 'HARD_BRAKING' ? 'Sudden braking ahead'
+    : reason === 'TAILGATING' ? 'Following too close'
+    : reason === 'CROSSING' ? 'Vehicle crossing'
+    : 'Collision warning';
+  return level === 'COLLISION' ? base : `Caution: ${base.toLowerCase()}`;
 }

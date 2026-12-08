@@ -33,17 +33,17 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
   if (sent) {
     return (
-      <AuthLayout title="Check your inbox" subtitle="We sent you a reset link" icon="mail-open" compact>
-        <Text style={[styles.body, { color: colors.muted }]}>
+      <AuthLayout title="Check your inbox" subtitle="We sent you a reset link" compact>
+        <Text style={[styles.body, { color: colors.text2 }]}>
           If an account exists for {email.trim()}, we've sent a link to reset your password.
         </Text>
-        <PrimaryButton title="Back to Login" onPress={() => navigation.navigate('Login')} />
+        <PrimaryButton title="Back to sign in" onPress={() => navigation.navigate('Login')} />
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout title="Reset password" subtitle="Enter your email and we'll send you a reset link" icon="key" compact>
+    <AuthLayout title="Reset password" subtitle="Enter your email and we'll send you a reset link" compact>
       <AuthField
         icon="mail-outline"
         placeholder="Email"
@@ -56,10 +56,10 @@ export default function ForgotPasswordScreen({ navigation }: any) {
       />
       {errorMessage ? <Text style={[styles.error, { color: colors.danger }]}>{errorMessage}</Text> : null}
 
-      <PrimaryButton title="Send Email" onPress={handleReset} loading={loading} />
+      <PrimaryButton title="Send reset link" onPress={handleReset} loading={loading} />
 
-      <TouchableOpacity onPress={() => navigation.navigate('Login')} disabled={loading} style={{ marginTop: 22 }}>
-        <Text style={{ color: colors.primary, textAlign: 'center', fontWeight: '600' }}>Back to login</Text>
+      <TouchableOpacity onPress={() => navigation.navigate('Login')} disabled={loading} style={{ marginTop: 24 }}>
+        <Text style={{ color: colors.text, textAlign: 'center', fontWeight: '500' }}>Back to sign in</Text>
       </TouchableOpacity>
     </AuthLayout>
   );
@@ -67,5 +67,5 @@ export default function ForgotPasswordScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   body: { fontSize: 15, lineHeight: 22, marginBottom: 24 },
-  error: { fontSize: 14, marginBottom: 12, marginTop: -4 },
+  error: { fontSize: 14, marginBottom: 12 },
 });

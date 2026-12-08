@@ -56,18 +56,16 @@ export default function LoginScreen({ navigation }: any) {
   }
 
   return (
-    <AuthLayout title="ActiveWatch" subtitle="Your co-driver for safer journeys">
-      <Text style={[styles.h1, { color: colors.text }]}>Welcome back</Text>
-      <Text style={[styles.sub, { color: colors.muted }]}>Sign in to continue monitoring your driving safety</Text>
+    <AuthLayout title="Sign in to ActiveWatch" subtitle="Keep your trips, incident photos and settings on your account">
 
       <AuthField icon="mail-outline" placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" editable={!busy} returnKeyType="next" />
       <AuthField icon="lock-closed-outline" placeholder="Password" value={password} onChangeText={setPassword} secure editable={!busy} returnKeyType="go" onSubmitEditing={login} />
 
       <TouchableOpacity style={styles.forgot} onPress={() => navigation.navigate('ForgotPassword')} disabled={busy}>
-        <Text style={{ color: colors.primary, fontWeight: '600' }}>Forgot password?</Text>
+        <Text style={{ color: colors.text2, fontSize: 13, fontWeight: '500' }}>Forgot password?</Text>
       </TouchableOpacity>
 
-      <PrimaryButton title="Sign In" onPress={login} loading={loading} disabled={busy} />
+      <PrimaryButton title="Sign in" onPress={login} loading={loading} disabled={busy} />
 
       <View style={styles.orRow}>
         <View style={[styles.line, { backgroundColor: colors.border }]} />
@@ -77,14 +75,14 @@ export default function LoginScreen({ navigation }: any) {
 
       <PrimaryButton title="Continue with Google" image={GOOGLE_LOGO} outline onPress={handleGoogleSignIn} loading={googleLoading} disabled={busy} />
 
-      <TouchableOpacity onPress={() => navigation.navigate('Register')} disabled={busy} style={{ marginTop: 22 }}>
+      <TouchableOpacity onPress={() => navigation.navigate('Register')} disabled={busy} style={{ marginTop: 24 }}>
         <Text style={[styles.center, { color: colors.muted }]}>
-          Don't have an account? <Text style={{ color: colors.primary, fontWeight: '700' }}>Create one</Text>
+          No account yet? <Text style={{ color: colors.text, fontWeight: '500' }}>Create one</Text>
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => setGuest(true)} disabled={busy} style={{ marginTop: 14 }}>
-        <Text style={[styles.center, { color: colors.primary, fontWeight: '600' }]}>Continue as guest</Text>
+      <TouchableOpacity onPress={() => setGuest(true)} disabled={busy} style={{ marginTop: 16 }}>
+        <Text style={[styles.center, { color: colors.text, fontWeight: '500' }]}>Continue as guest</Text>
       </TouchableOpacity>
 
       <FeatureRow colors={colors} />
@@ -93,10 +91,8 @@ export default function LoginScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 26, fontWeight: '800' },
-  sub: { fontSize: 14, marginTop: 4, marginBottom: 22, lineHeight: 20 },
-  forgot: { alignSelf: 'flex-end', marginBottom: 18, marginTop: -2 },
-  orRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 18 },
+  forgot: { alignSelf: 'flex-end', marginBottom: 16, marginTop: 4 },
+  orRow: { flexDirection: 'row', alignItems: 'center', marginVertical: 16 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
-  center: { textAlign: 'center', fontSize: 14.5 },
+  center: { textAlign: 'center', fontSize: 14 },
 });

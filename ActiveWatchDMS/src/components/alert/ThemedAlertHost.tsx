@@ -5,10 +5,10 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useTheme } from '../../theme/ThemeContext';
+import { motion, radius, type as t } from '../../theme/type';
+import { alpha, glass, PressScale, primaryFill } from '../ui';
 import { AlertButton, hideAlert, registerHost, useActiveAlert, useIsPrimaryHost } from './alertStore';
 
-const SUCCESS = '#16a34a';
-const WARNING = '#f59e0b';
 
 export default function ThemedAlertHost() {
   const alert = useActiveAlert();
@@ -17,15 +17,15 @@ export default function ThemedAlertHost() {
   const primary = useIsPrimaryHost(hostId);
   const { colors } = useTheme();
   const fade = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.92)).current;
+  const rise = useRef(new Animated.Value(8)).current;
 
   useEffect(() => {
     if (!alert) return;
     fade.setValue(0);
-    scale.setValue(0.92);
+    rise.setValue(8);
     Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 150, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, friction: 8, tension: 90, useNativeDriver: true }),
+      Animated.timing(fade, { toValue: 1, duration: 200, easing: motion.easing, useNativeDriver: true }),
+      Animated.timing(rise, { toValue: 0, duration: 200, easing: motion.easing, useNativeDriver: true }),
     ]).start();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alert?.id]);
@@ -33,9 +33,9 @@ export default function ThemedAlertHost() {
   if (!alert || !primary) return null;
 
   const type = alert.type ?? 'info';
-  const accent =
-    type === 'error' ? colors.danger ?? '#dc2626' : type === 'success' ? SUCCESS : type === 'warning' ? WARNING : colors.primary;
-  const icon = type === 'error' ? 'alert-circle' : type === 'success' ? 'checkmark-circle' : type === 'warning' ? 'warning' : 'information-circle';
+  // The icon carries the meaning; buttons stay in the neutral palette.
+  const tone = type === 'error' ? colors.danger : type === 'success' ? colors.success : type === 'warning' ? colors.warning : colors.text2;
+  const icon = type === 'error' ? 'alert-circle-outline' : type === 'success' ? 'checkmark-circle-outline' : type === 'warning' ? 'warning-outline' : 'information-circle-outline';
   const buttons: AlertButton[] = alert.buttons?.length ? alert.buttons : [{ text: 'OK' }];
 
   const press = (b: AlertButton) => {
@@ -50,34 +50,32 @@ export default function ThemedAlertHost() {
         <Animated.View
           style={[
             styles.card,
-            { backgroundColor: colors.card, borderColor: colors.border, transform: [{ scale }] },
+            { backgroundColor: colors.sheet, borderColor: colors.hairline, borderTopColor: colors.glassEdge, boxShadow: [{ offsetX: 0, offsetY: 24, blurRadius: 48, spreadDistance: -8, color: 'rgba(0,0,0,0.5)' }], transform: [{ translateY: rise }] } as any,
           ]}
         >
-          <View style={[styles.iconWrap, { backgroundColor: accent + '22' }]}>
-            <Ionicons name={icon as any} size={34} color={accent} />
+          <View style={[styles.iconRing, { backgroundColor: alpha(tone, 0.14), borderColor: alpha(tone, 0.4), boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 20, spreadDistance: -4, color: alpha(tone, 0.5) }] } as any]}>
+            <Ionicons name={icon as any} size={24} color={tone} />
           </View>
 
-          <Text style={[styles.title, { color: colors.text }]}>{alert.title}</Text>
-          {alert.message ? <Text style={[styles.message, { color: colors.muted }]}>{alert.message}</Text> : null}
+          <Text style={[t.heading, styles.title, { color: colors.text }]}>{alert.title}</Text>
+          {alert.message ? <Text style={[t.body, styles.message, { color: colors.text2 }]}>{alert.message}</Text> : null}
 
           <View style={[styles.buttons, buttons.length > 1 && { flexDirection: 'row' }]}>
             {buttons.map((b, i) => {
               const cancel = b.style === 'cancel';
               const destructive = b.style === 'destructive';
-              const bg = cancel ? 'transparent' : destructive ? colors.danger ?? '#dc2626' : accent;
+              const fg = cancel ? colors.text : '#FFFFFF';
+              const fill = cancel
+                ? glass(colors, 24)
+                : destructive
+                ? ({ backgroundColor: colors.danger, boxShadow: [{ offsetX: 0, offsetY: 8, blurRadius: 24, spreadDistance: -6, color: alpha(colors.danger, 0.6) }] } as any)
+                : primaryFill(colors);
               return (
-                <Pressable
-                  key={i}
-                  onPress={() => press(b)}
-                  style={({ pressed }) => [
-                    styles.btn,
-                    buttons.length > 1 && { flex: 1, marginHorizontal: 4 },
-                    { backgroundColor: bg, opacity: pressed ? 0.85 : 1 },
-                    cancel && { borderWidth: 1, borderColor: colors.border },
-                  ]}
-                >
-                  <Text style={[styles.btnText, { color: cancel ? colors.text : '#fff' }]}>{b.text}</Text>
-                </Pressable>
+                <View key={i} style={buttons.length > 1 ? { flex: 1, marginLeft: i === 0 ? 0 : 8 } : undefined}>
+                  <PressScale onPress={() => press(b)} style={[styles.btn, fill]}>
+                    <Text style={[t.button, { color: fg }]}>{b.text}</Text>
+                  </PressScale>
+                </View>
               );
             })}
           </View>
@@ -88,15 +86,11 @@ export default function ThemedAlertHost() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 28 },
-  card: {
-    width: '100%', maxWidth: 380, borderRadius: 26, borderWidth: 1, paddingHorizontal: 22, paddingTop: 26, paddingBottom: 18,
-    alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 16,
-  },
-  iconWrap: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  title: { fontSize: 20, fontWeight: '800', textAlign: 'center' },
-  message: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8 },
-  buttons: { alignSelf: 'stretch', marginTop: 20 },
-  btn: { height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  btnText: { fontSize: 16, fontWeight: '700' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(3,4,8,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  card: { width: '100%', maxWidth: 380, borderRadius: radius.panel, borderWidth: 1, padding: 24, alignItems: 'flex-start' },
+  iconRing: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  title: { marginTop: 16 },
+  message: { marginTop: 4 },
+  buttons: { alignSelf: 'stretch', marginTop: 24 },
+  btn: { height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
 });

@@ -17,6 +17,7 @@ import { useRoadEvents } from '../hooks/useRoadEvents';
 import { useMountCheck } from '../hooks/useMountCheck';
 import { recordSpeed } from '../services/tripStore';
 import RoadOverlay from './RoadOverlay';
+import { HUD } from './hud';
 import RoadHud from './RoadHud';
 import LoadingSpinner from './LoadingSpinner';
 
@@ -123,11 +124,11 @@ export default function RoadCameraScreen() {
   }
 
   const speedSource =
-    testSpeed !== null ? `TEST ${testSpeed} km/h`
-    : gps.status === 'no-package' ? 'GPS not installed'
-    : gps.status === 'no-permission' ? 'GPS no permission'
+    testSpeed !== null ? `Test ${testSpeed} km/h`
+    : gps.status === 'no-package' ? 'No GPS module'
+    : gps.status === 'no-permission' ? 'GPS not allowed'
     : gps.speedKmh !== null ? 'GPS'
-    : 'GPS waiting';
+    : 'Waiting for GPS';
 
   const details = `${debug.fps} fps · boxes ${debug.count} · model ${modelState} · score ${debug.bestScore.toFixed(2)} · ${debug.inSize}px · scale ${settings.distanceScale.toFixed(2)}`;
 
@@ -182,12 +183,12 @@ export default function RoadCameraScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'black' },
-  centerText: { color: 'white', alignSelf: 'center', marginTop: 50 },
+  centerText: { color: HUD.text, alignSelf: 'center', marginTop: 48 },
   loading: {
     position: 'absolute', top: 0, bottom: 0, left: 0, right: 0,
-    backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: HUD.scrim, justifyContent: 'center', alignItems: 'center',
   },
-  errBox: { marginHorizontal: 30, padding: 18, borderRadius: 16, backgroundColor: 'rgba(127,29,29,0.92)' },
-  errTitle: { color: 'white', fontSize: 16, fontWeight: '800', marginBottom: 6 },
-  errText: { color: '#fecaca', fontSize: 13, marginTop: 4 },
+  errBox: { marginHorizontal: 24, padding: 20, borderRadius: 16, backgroundColor: HUD.glassStrong, borderWidth: 1, borderColor: HUD.red },
+  errTitle: { color: HUD.text, fontSize: 16, fontWeight: '500', marginBottom: 4 },
+  errText: { color: HUD.text2, fontSize: 13, lineHeight: 18, marginTop: 4 },
 });

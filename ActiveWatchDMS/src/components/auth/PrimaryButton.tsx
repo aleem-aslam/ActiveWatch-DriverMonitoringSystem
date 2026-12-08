@@ -1,8 +1,11 @@
 // src/components/auth/PrimaryButton.tsx
-// Big rounded button for the auth screens (filled or outlined, optional left image/icon).
+// Pill button for the auth screens: glowing blue (filled) or glass (outline), with an
+// optional image on the left (the Google logo).
 import React from 'react';
-import { ActivityIndicator, Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ImageSourcePropType, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme/ThemeContext';
+import { type } from '../../theme/type';
+import { glass, PressScale, primaryFill } from '../ui';
 
 type Props = {
   title: string;
@@ -15,34 +18,28 @@ type Props = {
 
 export default function PrimaryButton({ title, onPress, loading, disabled, outline, image }: Props) {
   const { colors } = useTheme();
-  const fg = outline ? colors.text : '#fff';
+  const fg = outline ? colors.text : colors.onPrimary;
   return (
-    <Pressable
+    <PressScale
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => [
-        styles.btn,
-        outline
-          ? { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }
-          : { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
-        { opacity: disabled && !loading ? 0.55 : pressed ? 0.88 : 1 },
-      ]}
+      accessibilityRole="button"
+      style={[styles.btn, outline ? glass(colors, 26) : primaryFill(colors), { opacity: disabled && !loading ? 0.5 : 1 }]}
     >
       {loading ? (
-        <ActivityIndicator color={outline ? colors.primary : '#fff'} />
+        <ActivityIndicator color={fg} />
       ) : (
         <View style={styles.row}>
           {image ? <Image source={image} style={styles.img} /> : null}
-          <Text style={[styles.text, { color: fg }]}>{title}</Text>
+          <Text style={[type.button, { color: fg, fontSize: 16 }]}>{title}</Text>
         </View>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
 const styles = StyleSheet.create({
-  btn: { height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  btn: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center' },
-  img: { width: 22, height: 22, marginRight: 12 },
-  text: { fontSize: 16.5, fontWeight: '700' },
+  img: { width: 20, height: 20, marginRight: 12 },
 });

@@ -125,11 +125,11 @@ export function frameToRgba(frame: Frame, outW: number): { rgba: ArrayBuffer; w:
   return { rgba: out.buffer as ArrayBuffer, w, h };
 }
 
-/**
- * Debug helper: the highest road-class score anywhere in the output (before any
- * threshold). Near 0 on every frame means the model output is not what the decoder
- * expects (wrong shape/layout) or the input is wrong, not that nothing is in view.
- */
+
+//  Debug helper: the highest road-class score anywhere in the output (before any
+//  threshold). Near 0 on every frame means the model output is not what the decoder
+//  expects (wrong shape/layout) or the input is wrong, not that nothing is in view.
+
 export function scanMaxRoadScore(raw: Float32Array, shape: number[]): number {
   'worklet';
   const a = shape[shape.length - 2];
@@ -163,12 +163,12 @@ function iou(a: Detection, b: Detection): number {
   return union > 0 ? inter / union : 0;
 }
 
-/**
- * Decodes a standard Ultralytics YOLOv8 detection output (no built-in NMS).
- *  - shape [1, 4+classes, N] (e.g. [1, 84, 2100] at 320 px)  or  [1, N, 4+classes]
- *  - box = (cx, cy, w, h), either normalized 0..1 or in input pixels (auto-detected)
- * Only road classes are kept. Class-wise NMS is applied.
- */
+
+  // Decodes a standard Ultralytics YOLOv8 detection output (no built-in NMS).
+  //  - shape [1, 4+classes, N] (e.g. [1, 84, 2100] at 320 px)  or  [1, N, 4+classes]
+  //  - box = (cx, cy, w, h), either normalized 0..1 or in input pixels (auto-detected)
+  // Only road classes are kept. Class-wise NMS is applied.
+
 export function decodeYolo(
   raw: Float32Array,
   shape: number[],

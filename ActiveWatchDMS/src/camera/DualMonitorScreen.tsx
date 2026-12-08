@@ -1,12 +1,6 @@
 // src/camera/DualMonitorScreen.tsx
-// "Both" mode: front (driver) and rear (road) cameras at the same time, in one multi-cam
-// session. ONLY mounted on phones where useMultiCamSupport() says it is supported.
-//
-// Rear camera = full-screen preview with collision boxes. Front camera = small preview
-// in the corner. Either problem (drowsy / collision) raises the same alarm.
-//
-// NOTE: not yet tested on a real multi-cam phone (the development phone does not support
-// it). It uses VisionCamera's low-level session because <Camera> has multi-cam disabled.
+
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import * as VC from 'react-native-vision-camera';
@@ -18,6 +12,8 @@ import LoadingSpinner from './LoadingSpinner';
 import RoadOverlay from './RoadOverlay';
 import { useRoadEvents } from '../hooks/useRoadEvents';
 import { recordEvent } from '../services/tripStore';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { HUD } from './hud';
 
 const VisionCamera: any = (VC as any).VisionCamera;
 // The native preview component's exported name differs between releases.
@@ -83,7 +79,7 @@ export default function DualMonitorScreen() {
         <>
           <PreviewComponent style={StyleSheet.absoluteFill} previewOutput={previewBack} resizeMode="cover" />
           <PreviewComponent
-            style={[styles.pip, { borderColor: drowsy ? '#ef4444' : '#22c55e' }]}
+            style={[styles.pip, { borderColor: drowsy ? HUD.red : HUD.hairline }]}
             previewOutput={previewFront}
             resizeMode="cover"
           />
@@ -96,8 +92,8 @@ export default function DualMonitorScreen() {
 
       {drowsy && (
         <View pointerEvents="none" style={styles.drowsyBanner}>
-          <Text style={styles.bannerIcon}>⚠</Text>
-          <Text style={styles.bannerText}>DROWSINESS DETECTED</Text>
+          <Ionicons name="warning" size={24} color="#FFFFFF" style={{ marginRight: 12 }} />
+          <Text style={styles.bannerText}>Drowsiness detected</Text>
         </View>
       )}
 
@@ -118,18 +114,17 @@ export default function DualMonitorScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'black' },
-  centerText: { color: 'white', alignSelf: 'center', marginTop: 60 },
-  pip: { position: 'absolute', bottom: 40, right: 14, width: 110, height: 150, borderRadius: 14, overflow: 'hidden', borderWidth: 3 },
+  centerText: { color: HUD.text, alignSelf: 'center', marginTop: 64 },
+  pip: { position: 'absolute', bottom: 40, right: 12, width: 112, height: 152, borderRadius: 12, overflow: 'hidden', borderWidth: 2 },
   drowsyBanner: {
-    position: 'absolute', top: 180, left: 20, right: 20, backgroundColor: 'rgba(239,68,68,0.92)', borderRadius: 14,
-    paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', top: 176, left: 12, right: 12, backgroundColor: HUD.red, borderRadius: 24,
+    paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center',
   },
-  bannerIcon: { color: 'white', fontSize: 28, marginRight: 10 },
-  bannerText: { color: 'white', fontSize: 20, fontWeight: 'bold', letterSpacing: 0.5 },
+  bannerText: { color: '#FFFFFF', fontSize: 20, lineHeight: 24, fontWeight: '600' },
   loading: {
     position: 'absolute', top: 0, bottom: 0, left: 0, right: 0,
-    backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: HUD.scrim, justifyContent: 'center', alignItems: 'center',
   },
-  errorBox: { position: 'absolute', bottom: 40, left: 20, right: 150, backgroundColor: 'rgba(0,0,0,0.75)', padding: 12, borderRadius: 12 },
-  text: { color: 'white', fontSize: 14 },
+  errorBox: { position: 'absolute', bottom: 40, left: 12, right: 136, backgroundColor: HUD.glassStrong, borderWidth: 1, borderColor: HUD.hairline, padding: 12, borderRadius: 12 },
+  text: { color: HUD.text, fontSize: 14, lineHeight: 20 },
 });
