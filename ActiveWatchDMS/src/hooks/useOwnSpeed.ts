@@ -3,14 +3,11 @@
 // X m/s" into "the car ahead is doing Y km/h". Without it the road monitor still works,
 // but speeds are relative to you and no km/h is shown.
 //
-// Needs:  npm i @react-native-community/geolocation
-//         <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />  in AndroidManifest.xml
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 let Geolocation: any = null;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const m = require('@react-native-community/geolocation');
   Geolocation = m.default ?? m;
 } catch {

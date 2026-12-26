@@ -1,12 +1,5 @@
 // src/firebase/google.ts
 // Google Sign-In -> Firebase Auth.
-//
-// Paste your Web client ID below (the "client_type": 3 entry in android/app/google-services.json).
-// It is not a secret. Do not rely on 'autoDetect' for release builds: Android's resource
-// shrinker can remove the value it reads, which makes every Google sign-in fail in the APK.
-//
-// Messages thrown from here are written for END USERS. Technical details go to the log only
-// (adb logcat -s ReactNativeJS).
 import { GoogleSignin, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin';
 import { getAuth, GoogleAuthProvider, signInWithCredential } from '@react-native-firebase/auth';
 import { getAuthErrorMessage } from '../utils/firebaseErrors';

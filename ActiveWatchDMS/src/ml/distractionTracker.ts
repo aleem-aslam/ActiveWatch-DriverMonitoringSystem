@@ -1,20 +1,18 @@
 import type { Point3D } from '../../types';
 
-// MediaPipe face-mesh indices: nose tip, and the left/right edge of the face.
 const NOSE_TIP = 1;
 const FACE_EDGE_A = 234;
 const FACE_EDGE_B = 454;
 
-const TURN_ENTER = 0.18; // |ratio - 0.5| above this = head turned (about 35-40 degrees)
+const TURN_ENTER = 0.18; // |ratio - 0.5| above this = head turned about 35-45 degree
 const TURN_EXIT = 0.12; // must come back inside this to count as facing the road
-const AWAY_MS = 2000; // head turned this long -> "looking away" alarm
-const NO_FACE_MS = 3000; // face missing this long -> soft "no face" sound
+const AWAY_MS = 2000; 
+const NO_FACE_MS = 3000; // face missing alarm time
 const LOST_WHILE_TURNED_MS = 1200; // face vanished right after a turn = still looking away
-const RECOVER_MS = 300; // facing road this long before the alert clears
+const RECOVER_MS = 300; 
 
 export type DistractionState = 'ok' | 'looking_away' | 'no_face';
 
-/** 0.5 = facing the camera. Below/above = turned one way or the other. null if unusable. */
 export function headTurnRatio(landmarks: Point3D[]): number | null {
   const nose = landmarks?.[NOSE_TIP];
   const a = landmarks?.[FACE_EDGE_A];

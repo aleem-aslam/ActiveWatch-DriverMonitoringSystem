@@ -1,11 +1,4 @@
 // src/ml/collision/laneDeparture.ts
-// Lane-departure warning from the lane lines the detector already finds.
-// Position in the lane (in lane widths): where the middle of the two lane lines is, seen from
-// a camera that points along the road (the vanishing point corrects a turned phone).
-//   offset > 0  you are right of the lane centre,  offset < 0  left of it.
-// Phones are rarely mounted on the exact centre line, so for the first few seconds of steady
-// driving the monitor LEARNS your normal offset ("baseline") and warns only when you move
-// well away from it: about 0.22 of a lane width (~0.8 m), held for 0.4 s.
 // A drift that lasts more than 4 s is treated as a lane change and the baseline is re-learned.
 import type { LaneResult } from './laneDetector';
 

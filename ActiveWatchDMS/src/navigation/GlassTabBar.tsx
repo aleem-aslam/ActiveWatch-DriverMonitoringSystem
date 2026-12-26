@@ -1,6 +1,5 @@
 // Floating tab bar of frosted glass (real blur of whatever scrolls underneath). Four tabs,
-// each a line icon with its label; a quiet surface step slides to the active one. Starting
-// a drive lives on Home (the Start monitoring button), so the bar only navigates.
+// each a line icon with its label; a quiet surface step slides to the active one.
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
@@ -13,7 +12,7 @@ import { motion } from '../theme/type';
 const BAR_H = 64;
 const INSET = 6;
 
-// one family, outline only: the active tab changes colour, never shape
+// one family, outline only: the active tab changes colour
 const ICONS: Record<string, { icon: string; label: string }> = {
   Home: { icon: 'speedometer-outline', label: 'Home' },
   History: { icon: 'time-outline', label: 'History' },

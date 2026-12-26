@@ -1,8 +1,4 @@
-// src/ml/collision/useRoadMonitor.ts
-// Everything the road (rear) camera needs: loads YOLOv8, runs it on every frame in the
-// frame worklet, decodes detections, finds the lane markings, and turns it all into a
-// collision snapshot (tracks, speeds, path prediction, hard-braking).
-// Returns a frame output to attach to the REAR camera, plus debug numbers and GPS state.
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBundledModel } from '../useBundledModel';
 import { useFrameOutput, type Frame } from 'react-native-vision-camera';

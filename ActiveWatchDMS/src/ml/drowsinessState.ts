@@ -1,7 +1,6 @@
 import { DrowsinessLevel, type DrowsinessSnapshot } from '../../types';
 import type { DetectionConfig } from './detectionConfig';
 
-// Defaults match the previously tuned values; the app overrides them from the
 // user's Settings via setConfig() (see detectionConfig.ts).
 const DEFAULT_CONFIG: DetectionConfig = {
   closeThreshold: 0.2,
@@ -10,18 +9,10 @@ const DEFAULT_CONFIG: DetectionConfig = {
   warningMs: 800,
 };
 
-const OPEN_CONFIRM_FRAMES = 2; // consecutive open frames needed to clear (~100-200 ms), filters noise
-const NO_FACE_GRACE_MS = 500; // ignore a single dropped/failed frame
+const OPEN_CONFIRM_FRAMES = 2; 
+const NO_FACE_GRACE_MS = 500; 
 
-/**
- * Plain class (JS thread). Uses wall-clock timestamps rather than frame counts
- * so FPS changes don't change the real-world thresholds.
- *
- * - Thresholds and timing are configurable at runtime (setConfig).
- * - While the face check fails inside the grace period, the caller passes
- *   ear = 0; that is ignored and the previous state is held.
- * - Recovery from DROWSY/WARNING is fast: a short run of clearly-open frames.
- */
+
 export class DrowsinessStateMachine {
   private cfg: DetectionConfig = DEFAULT_CONFIG;
   private closedSinceMs: number | null = null;

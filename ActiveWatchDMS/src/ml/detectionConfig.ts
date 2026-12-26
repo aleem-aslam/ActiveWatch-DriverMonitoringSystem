@@ -1,21 +1,16 @@
-// src/ml/detectionConfig.ts
 // Turns the user-facing settings into the numbers the state machine uses.
 
 export type DetectionConfig = {
-  closeThreshold: number; // EAR below this = eyes closed
-  openThreshold: number; // EAR above this (for a couple of frames) = eyes open again
-  drowsyMs: number; // closed this long -> DROWSY
-  warningMs: number; // closed this long -> WARNING
+  closeThreshold: number; //earbelow closed
+  openThreshold: number; // ear above open
+  drowsyMs: number; // 
+  warningMs: number; //
 };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /**
- * Sensitivity 0..100 maps to the "closed" EAR threshold 0.12..0.22.
- * The default (80) lands exactly on 0.20, the value we tuned with, so default
- * behaviour is unchanged. Higher sensitivity = higher threshold = more eye
- * closure counts as "closed" = alert comes easier.
- */
+ * Sensitivity 0..100 maps to the "closed" EAR threshold 0.12..0.22. default 80 valuse .20 */
 export function configFromSettings(s: {
   drowsinessSensitivity: number;
   drowsinessTimeSeconds: number;

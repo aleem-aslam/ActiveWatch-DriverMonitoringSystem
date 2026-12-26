@@ -1,17 +1,3 @@
-// src/ml/collision/ttcEstimator.ts
-// JS-thread logic for the road (rear) camera. It turns YOLO boxes into:
-//   1. TRACKS      each vehicle/person gets an id that follows it from frame to frame
-//   2. POSITION    forward distance Z and sideways offset X in metres (pinhole model)
-//   3. VELOCITY    closing speed and sideways speed, from a 1.2 s least-squares fit
-//   4. LEAD SPEED  speed of the car ahead = your GPS speed + its relative speed
-//   5. WARNINGS    three kinds, each only after several confirmations:
-//        APPROACHING   predicted path reaches your bumper inside your lane
-//        CROSSING      same, but the object is coming in from the side
-//        HARD_BRAKING  the car ahead loses a lot of speed within ~2.5 s
-//
-// Distance needs assumptions (typical real heights, camera field of view) so it is
-// approximate; speeds are derived from how that distance CHANGES and are better
-// than the distance itself.
 import type { Detection } from './yoloDecoder';
 
 export type CollisionLevel = 'SAFE' | 'CAUTION' | 'COLLISION';
@@ -289,7 +275,7 @@ export class TtcEstimator {
     const own = this.ownSpeedMps;
     const thr = this.cfg.ttcThresholdSeconds;
 
-    // ---- 1) associate detections with tracks -------------------------------------
+    // ---- 1) associate detections with tracks
     const free = this.tracks.slice();
     const updated = new Set<Track>();
     const sorted = [...detections].sort((a, b) => b.score - a.score);

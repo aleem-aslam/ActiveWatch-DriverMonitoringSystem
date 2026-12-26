@@ -20,17 +20,8 @@ export function floatRgbToRgba(input: Float32Array): Uint8Array {
 }
 
 /**
- * Center-crops the frame to a SQUARE (side = min(width, height)), resizes it to
- * 192x192 and returns float32 interleaved RGB in [0, 1].
- *
- * Why crop instead of stretch: stretching a portrait frame into a square
- * distorts the face (horizontal vs vertical scale differ), which deflates the
- * eye aspect ratio and makes open eyes look closed. A uniform crop keeps the
- * geometry true, so EAR matches the real eye shape.
- *
- * Runs inside the frame-output worklet, CPU only. Expects a NON-planar 32-bit
- * RGB frame (pixelFormat: 'rgb' on useFrameOutput).
- * Place in src/ml/framePreprocessor.ts.
+ * Center-crops the frame to a SQUARE, resizes it to
+ * 192x192 and returns float32 interleaved RGB in [0, 1]
  */
 export function preprocessFrame(frame: Frame): Float32Array {
   'worklet';

@@ -1,13 +1,4 @@
 // src/ml/collision/laneDetector.ts
-// Basic lane-marking detector, runs inside the frame worklet on a few rows of the road.
-//
-// For ~14 rows in the lower road area it looks for white/yellow paint on each side of the
-// image centre, fits one straight line per side (rejecting outliers such as white cars),
-// and intersects them to get the VANISHING POINT. The vanishing point tells us:
-//   x: where the car is really heading in the picture  -> sideways offsets are measured from it
-//   y: where the horizon is                            -> tells us if the phone is tilted up/down
-// It is a simple method: it needs visible markings and a mostly straight road. When it is
-// not sure it returns null and the rest of the app falls back to "straight ahead = centre".
 import type { Frame } from 'react-native-vision-camera';
 
 export type LaneLine = { x0: number; y0: number; x1: number; y1: number }; // normalized 0..1

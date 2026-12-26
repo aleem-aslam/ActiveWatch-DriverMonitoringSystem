@@ -21,9 +21,7 @@ export const ROAD_CLASSES: Record<number, string> = {
 
 /**
  * Stretches the WHOLE frame to size x size and returns float32 interleaved RGB in [0,1].
- * (Detection keeps the full field of view; boxes stay normalized to the full frame.)
  * Nearest-neighbour sampling: cheap enough to run on every frame.
- * Expects a non-planar 32-bit RGB frame (pixelFormat 'rgb' on useFrameOutput).
  */
 export function frameToYoloInput(frame: Frame, size: number, channelsFirst = false, gain = 1): Float32Array {
   'worklet';

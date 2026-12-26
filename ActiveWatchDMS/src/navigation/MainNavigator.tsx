@@ -7,7 +7,6 @@ import HomeScreen from '../screens/home/HomeScreen';
 import HistoryScreen from '../screens/history/HistoryScreen';
 import ProfileScreen from '../screens/profile/ProfileScreen';
 import SettingsScreen from '../screens/settings/SettingsScreen';
-// import CameraScreen from '../camera/DriverCameraScreen';
 import CameraScreen from '../camera/CameraScreen';
 import CalibrationScreen from '../camera/CalibrationScreen';
 import FirstRunGuide from '../screens/setup/FirstRunGuide';

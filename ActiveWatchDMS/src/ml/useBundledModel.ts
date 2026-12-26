@@ -1,11 +1,4 @@
-// src/ml/useBundledModel.ts
-// Drop-in replacement for useTensorflowModel(require('x.tflite'), []).
-//
-// Why: react-native-fast-tflite only reads http:// or file:// URLs. With Metro (debug) the
-// require() resolves to an http URL, so it works. In a release APK it resolves to a bare
-// Android resource name ("src_assets_models_x"), which fast-tflite cannot open, so the model
-// never loads. Here that resource is first copied to the app's files folder and loaded from
-// there as a file:// URL.
+// react-native-fast-tflite can't load the model from apk bundle , this file copy out of bundle to app storage and give file location to tflite to load models.
 import { useEffect, useState } from 'react';
 import { Image, Platform } from 'react-native';
 import RNFS from 'react-native-fs';

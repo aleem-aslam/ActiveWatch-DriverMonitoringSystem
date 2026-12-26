@@ -1,12 +1,8 @@
 // src/screens/history/HistoryScreen.tsx
 // Two tabs:
-//   Events  drowsiness events and road warnings (with the photo that was taken, tap to enlarge)
-//   Trips   one card per monitoring session (duration, distance, event counts)
-//
-// Built to be simple for the native layer: no per-row animations, each tab is its own list
-// (own key), and the empty/header views are plain elements, not functions created on every
-// render. Signed-in users get live data from Firestore; guests only see the trip they just
-// finished (kept in memory).
+//Events  drowsiness events and road warnings (with the photo that was taken, tap to enlarge)
+//Signed-in users get live data from Firestore; guests only see the trip they just
+// finished
 import React, { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
